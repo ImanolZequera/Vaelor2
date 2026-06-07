@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>English Up</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0d14;--surface:#161622;--card:#1e1e2e;--card2:#252535;
+  --accent:#ff4d6d;--accent2:#ff8fa3;--gold:#ffd166;--teal:#06d6a0;
+  --blue:#4cc9f0;--purple:#9b5de5;--text:#f0f0ff;--muted:#7878a0;
+  --border:rgba(255,255,255,.07);--radius:16px;--nav-h:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);
+  max-width:430px;margin:0 auto;position:relative;display:flex;flex-direction:column;}
+
+/* VIEWS */
+.view{position:absolute;inset:0;bottom:var(--nav-h);overflow-y:auto;
+  display:none;flex-direction:column;background:var(--bg);}
+.view.active{display:flex;}
+.view-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;background:var(--bg);z-index:999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;}
+.splash-logo{width:72px;height:72px;background:var(--accent);border-radius:20px;
+  display:flex;align-items:center;justify-content:center;font-size:36px;
+  box-shadow:0 0 40px rgba(255,77,109,.4);}
+.splash-title{font-family:'Syne',sans-serif;font-size:34px;font-weight:800;letter-spacing:-1px;}
+.splash-sub{color:var(--muted);font-size:13px;}
+.splash-bar{width:120px;height:3px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:8px;}
+.splash-fill{height:100%;background:var(--accent);border-radius:99px;animation:load 1.4s ease forwards;}
+@keyframes load{from{width:0}to{width:100%}}
+
+/* BOTTOM NAV */
+#bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;height:var(--nav-h);
+  background:rgba(13,13,20,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);display:flex;z-index:100;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;cursor:pointer;color:var(--muted);font-size:9px;font-weight:600;
+  letter-spacing:.5px;text-transform:uppercase;transition:color .2s;border:none;background:none;position:relative;}
+.nav-btn.active{color:var(--accent);}
+.nav-btn svg{width:22px;height:22px;stroke-width:1.8;}
+.nav-dot{position:absolute;top:8px;right:calc(50% - 14px);width:7px;height:7px;
+  background:var(--accent);border-radius:50%;display:none;}
+.nav-dot.show{display:block;}
+
+/* SECTION HEADER */
+.section-head{padding:20px 20px 0;}
+.section-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px;}
+.section-sub{font-size:13px;color:var(--muted);}
+
+/* PILL TABS */
+.pill-tabs{display:flex;gap:8px;padding:14px 20px;overflow-x:auto;scrollbar-width:none;}
+.pill-tabs::-webkit-scrollbar{display:none;}
+.pill{flex-shrink:0;padding:7px 16px;border-radius:99px;font-size:13px;font-weight:600;
+  cursor:pointer;border:none;transition:all .2s;}
+.pill.off{background:var(--card);color:var(--muted);}
+.pill.on{background:var(--accent);color:#fff;}
+
+/* HOME */
+#v-home .streak-card{margin:0 16px 16px;background:linear-gradient(135deg,#1a0a2e,#2d1b4e);
+  border:1px solid rgba(155,93,229,.25);border-radius:var(--radius);padding:16px 18px;
+  display:flex;align-items:center;gap:14px;}
+.streak-flame{font-size:32px;}
+.streak-num{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--gold);line-height:1;}
+.streak-label{font-size:12px;color:var(--muted);margin-top:2px;}
+.streak-right{margin-left:auto;text-align:right;}
+.streak-best{font-size:11px;color:var(--muted);}
+
+#v-home .quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 16px;}
+.qa-card{background:var(--card);border-radius:var(--radius);padding:16px;cursor:pointer;
+  border:1px solid var(--border);transition:transform .15s;display:flex;flex-direction:column;gap:8px;}
+.qa-card:active{transform:scale(.97);}
+.qa-icon{font-size:26px;}
+.qa-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+.qa-sub{font-size:12px;color:var(--muted);}
+
+.home-levels-title{padding:4px 20px 10px;font-family:'Syne',sans-serif;font-size:18px;font-weight:800;}
+
+/* LEVEL ACCORDION */
+.level-accordion{padding:0 16px 100px;display:flex;flex-direction:column;gap:8px;}
+.lv-item{border-radius:var(--radius);overflow:hidden;border:1px solid var(--border);}
+.lv-head{background:var(--card);padding:14px 16px;display:flex;align-items:center;
+  gap:14px;cursor:pointer;user-select:none;}
+.lv-head:active{opacity:.8;}
+.lv-badge{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;
+  justify-content:center;font-size:18px;flex-shrink:0;}
+.lv-info{flex:1;}
+.lv-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+.lv-tag{font-size:11px;color:var(--muted);margin-top:1px;}
+.lv-chevron{color:var(--muted);transition:transform .25s;font-size:18px;}
+.lv-item.open .lv-chevron{transform:rotate(90deg);}
+.lv-body{max-height:0;overflow:hidden;transition:max-height .3s cubic-bezier(.4,0,.2,1);}
+.lv-item.open .lv-body{max-height:2000px;}
+.lv-units{background:var(--surface);padding:8px;}
+.unit-row{display:flex;align-items:center;gap:12px;padding:10px 12px;
+  border-radius:12px;cursor:pointer;transition:background .15s;}
+.unit-row:active{background:var(--card);}
+.unit-num-badge{width:28px;height:28px;border-radius:8px;background:var(--card2);
+  display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted);flex-shrink:0;}
+.unit-row-title{flex:1;font-size:14px;font-weight:500;}
+.unit-row-actions{display:flex;gap:6px;}
+.ura-btn{width:30px;height:30px;border-radius:8px;border:none;font-size:14px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.ura-fc{background:rgba(6,214,160,.12);color:var(--teal);}
+.ura-qz{background:rgba(255,77,109,.12);color:var(--accent);}
+.ura-pz{background:rgba(255,209,102,.12);color:var(--gold);}
+
+/* MODAL OVERLAY */
+#modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;
+  display:none;align-items:flex-end;justify-content:center;}
+#modal-overlay.open{display:flex;}
+#modal-box{background:var(--surface);border-radius:24px 24px 0 0;width:100%;max-width:430px;
+  padding:20px;max-height:90vh;overflow-y:auto;animation:slideUp .25s ease;}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:99px;margin:0 auto 16px;}
+.modal-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:16px;}
+.modal-close{position:absolute;top:16px;right:20px;width:32px;height:32px;border-radius:10px;
+  border:none;background:var(--card);color:var(--muted);font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;}
+#modal-box{position:relative;}
+
+/* UNIT MODAL MENU */
+.um-title{font-size:14px;color:var(--muted);margin-bottom:12px;}
+.um-actions{display:flex;flex-direction:column;gap:10px;}
+.um-btn{padding:16px;border-radius:14px;border:none;cursor:pointer;display:flex;align-items:center;gap:14px;transition:opacity .15s;text-align:left;}
+.um-btn:active{opacity:.7;}
+.um-btn-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.um-btn-text{flex:1;}
+.um-btn-label{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;}
+.um-btn-desc{font-size:12px;color:var(--muted);margin-top:2px;}
+.um-fc{background:rgba(6,214,160,.1);}
+.um-fc .um-btn-icon{background:rgba(6,214,160,.2);color:var(--teal);}
+.um-qz{background:rgba(255,77,109,.1);}
+.um-qz .um-btn-icon{background:rgba(255,77,109,.2);color:var(--accent);}
+.um-pz{background:rgba(255,209,102,.1);}
+.um-pz .um-btn-icon{background:rgba(255,209,102,.2);color:var(--gold);}
+.um-grammar{background:rgba(76,201,240,.1);}
+.um-grammar .um-btn-icon{background:rgba(76,201,240,.2);color:var(--blue);}
+
+/* FLASHCARDS */
+#v-flashcard{bottom:var(--nav-h);align-items:center;padding-top:0;}
+.fc-topbar{width:100%;display:flex;align-items:center;gap:10px;padding:16px 16px 0;}
+.fc-back-btn{width:36px;height:36px;border-radius:11px;border:none;background:var(--card);
+  color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.fc-label{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;flex:1;}
+.fc-counter-pill{background:var(--card);border-radius:99px;padding:4px 12px;font-size:12px;color:var(--muted);font-weight:600;}
+.fc-prog-wrap{width:calc(100% - 32px);height:3px;background:var(--card);border-radius:99px;margin:12px 16px 0;}
+.fc-prog-fill{height:100%;background:var(--teal);border-radius:99px;transition:width .4s;}
+.fc-scene{width:calc(100% - 32px);perspective:1200px;margin:20px 0 16px;}
+.fc-card{width:100%;height:220px;position:relative;transform-style:preserve-3d;
+  transition:transform .55s cubic-bezier(.4,0,.2,1);cursor:pointer;border-radius:20px;}
+.fc-card.flip{transform:rotateY(180deg);}
+.fc-face{position:absolute;inset:0;border-radius:20px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:28px;backface-visibility:hidden;}
+.fc-front{background:linear-gradient(135deg,#1a1a2e 0%,#252545 100%);border:1px solid var(--border);}
+.fc-back{background:linear-gradient(135deg,#0d2e20 0%,#1a3a2e 100%);border:1px solid rgba(6,214,160,.2);transform:rotateY(180deg);}
+.fc-hint{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+.fc-emoji-big{font-size:42px;margin-bottom:10px;}
+.fc-word-big{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;text-align:center;letter-spacing:-.5px;}
+.fc-translation{font-size:22px;font-weight:600;color:var(--teal);text-align:center;}
+.fc-ex{font-size:12px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.5;font-style:italic;}
+.fc-hint-tap{font-size:12px;color:var(--muted);margin-bottom:10px;}
+.fc-nav-row{display:flex;gap:12px;width:calc(100% - 32px);}
+.fc-nav-btn{flex:1;padding:14px;border-radius:14px;border:none;font-size:14px;font-weight:700;
+  font-family:'Syne',sans-serif;cursor:pointer;transition:opacity .15s;}
+.fc-nav-btn:active{opacity:.7;}
+.fc-prev{background:var(--card);color:var(--muted);}
+.fc-next{background:var(--accent);color:#fff;}
+.fc-knew-row{display:flex;gap:8px;width:calc(100% - 32px);margin-top:8px;}
+.fc-knew-btn{flex:1;padding:10px;border-radius:12px;border:none;font-size:12px;font-weight:700;cursor:pointer;}
+.fc-knew-yes{background:rgba(6,214,160,.12);color:var(--teal);}
+.fc-knew-no{background:rgba(255,77,109,.12);color:var(--accent);}
+
+/* QUIZ */
+#v-quiz{bottom:var(--nav-h);}
+.quiz-topbar{display:flex;align-items:center;gap:10px;padding:16px 16px 0;}
+.quiz-back{width:36px;height:36px;border-radius:11px;border:none;background:var(--card);
+  color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.quiz-label{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;flex:1;}
+.quiz-score-pill{background:rgba(6,214,160,.12);color:var(--teal);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;}
+.quiz-prog-wrap{height:5px;background:var(--card);margin:12px 16px 0;border-radius:99px;overflow:hidden;}
+.quiz-prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .35s;border-radius:99px;}
+.quiz-body{padding:16px 16px 100px;}
+.quiz-qnum{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.quiz-q{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;line-height:1.3;margin-bottom:20px;}
+.quiz-opts{display:flex;flex-direction:column;gap:9px;}
+.quiz-opt{padding:15px 16px;background:var(--card);border-radius:14px;border:2px solid transparent;
+  font-size:15px;font-weight:500;cursor:pointer;text-align:left;color:var(--text);
+  font-family:'DM Sans',sans-serif;transition:all .18s;}
+.quiz-opt.c{background:rgba(6,214,160,.12);border-color:var(--teal);color:var(--teal);}
+.quiz-opt.w{background:rgba(255,77,109,.12);border-color:var(--accent);color:var(--accent);}
+.quiz-opt.show-c{background:rgba(6,214,160,.06);border-color:rgba(6,214,160,.4);color:var(--teal);}
+.quiz-feedback{padding:13px 15px;border-radius:13px;font-size:13px;font-weight:600;margin-top:12px;display:none;}
+.quiz-feedback.c{background:rgba(6,214,160,.12);color:var(--teal);}
+.quiz-feedback.w{background:rgba(255,77,109,.12);color:var(--accent);}
+.quiz-next{width:100%;margin-top:12px;padding:15px;border-radius:14px;border:none;
+  background:var(--accent);color:#fff;font-size:15px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;display:none;}
+
+/* PUZZLE */
+#v-puzzle{bottom:var(--nav-h);}
+.puzzle-topbar{display:flex;align-items:center;gap:10px;padding:16px 16px 0;}
+.pz-back{width:36px;height:36px;border-radius:11px;border:none;background:var(--card);
+  color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.pz-label{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;flex:1;}
+.pz-timer{font-size:13px;font-weight:700;color:var(--gold);}
+.puzzle-info{margin:12px 16px;background:var(--card);border-radius:13px;padding:12px 14px;font-size:13px;color:var(--muted);}
+.puzzle-info strong{color:var(--gold);}
+.pz-score-row{display:flex;gap:12px;margin:0 16px 14px;}
+.pz-stat{flex:1;background:var(--card);border-radius:12px;padding:10px;text-align:center;}
+.pz-stat-num{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;}
+.pz-stat-label{font-size:10px;color:var(--muted);margin-top:2px;}
+.pz-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 16px;}
+.pz-item{padding:12px 10px;border-radius:12px;border:2px solid transparent;background:var(--card);
+  font-size:13px;font-weight:600;cursor:pointer;transition:all .18s;text-align:center;
+  min-height:48px;display:flex;align-items:center;justify-content:center;line-height:1.3;}
+.pz-en{color:var(--blue);border-color:rgba(76,201,240,.2);}
+.pz-es{color:var(--gold);border-color:rgba(255,209,102,.2);}
+.pz-sel{border-color:var(--accent);background:rgba(255,77,109,.12);}
+.pz-match{border-color:var(--teal);background:rgba(6,214,160,.12);color:var(--teal);cursor:default;}
+.pz-wrong{border-color:var(--accent);background:rgba(255,77,109,.12);animation:shake .3s;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pz-next-btn{display:block;width:calc(100% - 32px);margin:4px 16px 16px;padding:14px;border-radius:14px;
+  border:none;background:var(--accent);color:#fff;font-size:14px;font-weight:700;
+  font-family:'Syne',sans-serif;cursor:pointer;display:none;}
+.pz-complete{margin:16px;background:rgba(6,214,160,.1);border:1px solid rgba(6,214,160,.3);
+  border-radius:14px;padding:16px;text-align:center;}
+.pz-complete-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--teal);margin-bottom:6px;}
+.pz-complete-sub{font-size:13px;color:var(--muted);margin-bottom:14px;}
+.pz-replay{padding:11px 20px;border-radius:12px;border:none;background:var(--teal);color:#0d2e20;font-size:13px;font-weight:700;cursor:pointer;font-family:'Syne',sans-serif;}
+
+/* RESULT */
+#v-result{bottom:var(--nav-h);align-items:center;justify-content:center;text-align:center;padding:32px;}
+.res-emoji{font-size:68px;margin-bottom:14px;}
+.res-title{font-family:'Syne',sans-serif;font-size:30px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px;}
+.res-sub{color:var(--muted);font-size:15px;margin-bottom:24px;}
+.res-score-ring{width:120px;height:120px;margin:0 auto 24px;position:relative;}
+.res-score-circle{width:120px;height:120px;border-radius:50%;
+  background:conic-gradient(var(--teal) 0deg, var(--teal) var(--pct), var(--card) var(--pct));
+  display:flex;align-items:center;justify-content:center;position:relative;}
+.res-score-inner{width:90px;height:90px;border-radius:50%;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.res-score-num{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--teal);}
+.res-score-label{font-size:10px;color:var(--muted);}
+.res-btns{display:flex;flex-direction:column;gap:10px;width:100%;}
+.res-btn{padding:15px;border-radius:14px;border:none;font-size:15px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;}
+.res-retry{background:var(--accent);color:#fff;}
+.res-back{background:var(--card);color:var(--muted);}
+.res-badges{display:flex;gap:10px;margin-bottom:20px;}
+.res-badge{flex:1;background:var(--card);border-radius:12px;padding:10px;text-align:center;}
+.res-badge-num{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;}
+.res-badge-label{font-size:10px;color:var(--muted);margin-top:2px;}
+
+/* MY WORDS */
+#v-mywords{bottom:var(--nav-h);}
+.mw-add-fab{position:fixed;bottom:calc(var(--nav-h) + 14px);right:16px;width:52px;height:52px;
+  border-radius:16px;background:var(--accent);border:none;color:#fff;font-size:24px;
+  cursor:pointer;z-index:50;box-shadow:0 4px 20px rgba(255,77,109,.4);
+  display:flex;align-items:center;justify-content:center;}
+.mw-empty-state{padding:48px 24px;text-align:center;color:var(--muted);}
+.mw-empty-state span{display:block;font-size:48px;margin-bottom:14px;}
+.mw-list{padding:0 16px 100px;display:flex;flex-direction:column;gap:8px;}
+.mw-item{background:var(--card);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;border:1px solid var(--border);}
+.mw-emoji{font-size:26px;width:36px;text-align:center;flex-shrink:0;}
+.mw-info{flex:1;min-width:0;}
+.mw-en{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+.mw-es{font-size:12px;color:var(--muted);margin-top:2px;}
+.mw-note{font-size:11px;color:var(--blue);margin-top:3px;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mw-del{width:30px;height:30px;border-radius:9px;border:none;background:rgba(255,77,109,.1);color:var(--accent);font-size:15px;cursor:pointer;flex-shrink:0;}
+.mw-topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px;}
+.mw-count-pill{background:rgba(255,209,102,.1);color:var(--gold);border-radius:99px;padding:4px 12px;font-size:12px;font-weight:700;}
+.mw-practice-pill{background:rgba(6,214,160,.1);color:var(--teal);border-radius:99px;padding:6px 14px;font-size:12px;font-weight:700;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;}
+
+/* ADD WORD MODAL */
+.aw-input{width:100%;padding:12px 14px;background:var(--card);border:1px solid var(--border);
+  border-radius:12px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;margin-bottom:10px;}
+.aw-input:focus{border-color:var(--accent);}
+.aw-input::placeholder{color:var(--muted);}
+.aw-label{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;display:block;}
+.emoji-grid{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.emoji-opt{font-size:22px;cursor:pointer;padding:4px 6px;border-radius:8px;border:2px solid transparent;transition:border-color .15s;}
+.emoji-opt.sel{border-color:var(--accent);}
+.aw-save{width:100%;padding:14px;border-radius:13px;border:none;background:var(--accent);
+  color:#fff;font-size:15px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;}
+
+/* VOCAB VIEW */
+#v-vocab .search-wrap{padding:0 16px 0;margin-bottom:12px;}
+#v-vocab .search-box{display:flex;align-items:center;background:var(--card);border-radius:13px;
+  padding:10px 14px;gap:8px;border:1px solid var(--border);}
+#v-vocab .search-box input{flex:1;background:none;border:none;color:var(--text);font-size:14px;
+  font-family:'DM Sans',sans-serif;outline:none;}
+#v-vocab .search-box input::placeholder{color:var(--muted);}
+.vocab-list{padding:0 16px 100px;display:flex;flex-direction:column;gap:7px;}
+.vocab-item{background:var(--card);border-radius:13px;padding:12px 14px;display:flex;align-items:center;gap:12px;border:1px solid var(--border);}
+.vocab-item-emoji{font-size:24px;width:34px;text-align:center;}
+.vocab-item-en{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;}
+.vocab-item-es{font-size:12px;color:var(--muted);margin-top:1px;}
+.vocab-item-lvl{margin-left:auto;font-size:10px;font-weight:700;color:var(--muted);
+  background:rgba(255,255,255,.05);padding:3px 8px;border-radius:99px;white-space:nowrap;}
+
+/* GRAMMAR VIEW */
+#v-grammar .tips-list{padding:0 16px 100px;display:flex;flex-direction:column;gap:10px;}
+.tip-card{background:var(--card);border-radius:var(--radius);padding:16px;border:1px solid var(--border);}
+.tip-tag{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:6px;}
+.tip-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:8px;}
+.tip-body{font-size:13px;color:var(--muted);line-height:1.7;}
+.tip-ex{margin-top:10px;padding:11px 13px;background:rgba(6,214,160,.07);
+  border-left:3px solid var(--teal);border-radius:0 10px 10px 0;font-size:13px;font-weight:600;line-height:1.5;}
+.tip-tr{font-size:11px;color:var(--muted);margin-top:4px;font-weight:400;}
+
+/* PROGRESS VIEW */
+#v-progress{bottom:var(--nav-h);}
+.prog-hero{margin:16px;background:linear-gradient(135deg,#1a0a2e,#2d1b4e);
+  border-radius:var(--radius);padding:20px;border:1px solid rgba(155,93,229,.25);}
+.prog-hero-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:4px;}
+.prog-hero-sub{font-size:13px;color:var(--muted);}
+.prog-xp-bar-wrap{margin-top:14px;height:6px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;}
+.prog-xp-bar{height:100%;background:linear-gradient(90deg,var(--purple),var(--blue));border-radius:99px;transition:width .5s;}
+.prog-xp-label{font-size:11px;color:var(--muted);margin-top:6px;}
+.prog-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 16px 14px;}
+.prog-stat{background:var(--card);border-radius:13px;padding:14px 10px;text-align:center;}
+.prog-stat-num{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;}
+.prog-stat-label{font-size:10px;color:var(--muted);margin-top:3px;}
+.prog-levels{padding:0 16px 100px;}
+.prog-levels-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:10px;}
+.prog-lv-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.prog-lv-icon{font-size:20px;width:32px;text-align:center;}
+.prog-lv-info{flex:1;}
+.prog-lv-name{font-size:13px;font-weight:600;margin-bottom:4px;}
+.prog-lv-bar-wrap{height:4px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;}
+.prog-lv-bar{height:100%;border-radius:99px;transition:width .5s;}
+.prog-lv-pct{font-size:11px;color:var(--muted);margin-left:6px;}
+
+/* COLOR ACCENT PER LEVEL */
+.c-teal{color:var(--teal)} .bg-teal{background:var(--teal)}
+.c-blue{color:var(--blue)} .bg-blue{background:var(--blue)}
+.c-gold{color:var(--gold)} .bg-gold{background:var(--gold)}
+.c-purple{color:var(--purple)} .bg-purple{background:var(--purple)}
+.c-accent{color:var(--accent)} .bg-accent{background:var(--accent)}
+.c-orange{color:#ff9500} .bg-orange{background:#ff9500}
+.c-green{color:#4cd964} .bg-green{background:#4cd964}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-logo">🇺🇸</div>
+  <div class="splash-title">English Up</div>
+  <div class="splash-sub">Tu camino al inglés</div>
+  <div class="splash-bar"><div class="splash-fill"></div></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav id="bottom-nav">
+  <button class="nav-btn active" id="nb-home" onclick="nav('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Inicio
+  </button>
+  <button class="nav-btn" id="nb-vocab" onclick="nav('vocab')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+    Vocab
+  </button>
+  <button class="nav-btn" id="nb-mywords" onclick="nav('mywords')">
+    <div class="nav-dot" id="mw-dot"></div>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    Mis Palabras
+  </button>
+  <button class="nav-btn" id="nb-grammar" onclick="nav('grammar')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-width="2.5"/></svg>
+    Gramática
+  </button>
+  <button class="nav-btn" id="nb-progress" onclick="nav('progress')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Progreso
+  </button>
+</nav>
+
+<!-- HOME VIEW -->
+<div class="view active" id="v-home">
+  <div class="view-scroll">
+    <div class="section-head">
+      <div class="section-title">English <span style="color:var(--accent)">Up</span></div>
+      <div class="section-sub">¡Sigue practicando cada día!</div>
+    </div>
+
+    <!-- Streak -->
+    <div style="padding:14px 16px 0">
+      <div class="streak-card">
+        <div class="streak-flame">🔥</div>
+        <div>
+          <div class="streak-num" id="streak-num">0</div>
+          <div class="streak-label">días seguidos</div>
+        </div>
+        <div class="streak-right">
+          <div class="streak-num" id="xp-num" style="font-size:20px;color:var(--purple)">0 XP</div>
+          <div class="streak-best">experiencia</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daily challenge -->
+    <div style="padding:12px 16px 0">
+      <div style="background:var(--card);border-radius:var(--radius);padding:16px;border:1px solid var(--border)">
+        <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:6px">⚡ Desafío del día</div>
+        <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:10px" id="daily-q">Cargando...</div>
+        <div id="daily-opts" style="display:flex;flex-direction:column;gap:7px"></div>
+        <div id="daily-done" style="display:none;font-size:13px;color:var(--teal);margin-top:8px;font-weight:600">✅ ¡Desafío completado hoy!</div>
+      </div>
+    </div>
+
+    <!-- Quick actions -->
+    <div style="padding:14px 16px 0">
+      <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:10px">Acceso rápido</div>
+      <div class="quick-actions">
+        <div class="qa-card" onclick="startRandomFlash()">
+          <div class="qa-icon">🃏</div>
+          <div class="qa-title">Flashcards</div>
+          <div class="qa-sub">Repaso aleatorio</div>
+        </div>
+        <div class="qa-card" onclick="startRandomQuiz()">
+          <div class="qa-icon">✏️</div>
+          <div class="qa-title">Quiz rápido</div>
+          <div class="qa-sub">10 preguntas mix</div>
+        </div>
+        <div class="qa-card" onclick="nav('mywords');document.getElementById('modal-overlay').classList.add('open');openAddWordModal()">
+          <div class="qa-icon">📓</div>
+          <div class="qa-title">Agregar palabra</div>
+          <div class="qa-sub">Vocabulario propio</div>
+        </div>
+        <div class="qa-card" onclick="nav('grammar')">
+          <div class="qa-icon">📖</div>
+          <div class="qa-title">Gramática</div>
+          <div class="qa-sub">Reglas clave</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Levels accordion -->
+    <div class="home-levels-title">📚 Niveles</div>
+    <div class="level-accordion" id="level-accordion"></div>
+  </div>
+</div>
+
+<!-- VOCAB VIEW -->
+<div class="view" id="v-vocab">
+  <div class="section-head">
+    <div class="section-title">Vocabulario</div>
+  </div>
+  <div class="search-wrap" style="padding-top:12px">
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input id="vocab-search" placeholder="Buscar en inglés o español..." oninput="filterVocab()">
+    </div>
+  </div>
+  <div class="pill-tabs" id="vocab-level-tabs"></div>
+  <div class="view-scroll">
+    <div class="vocab-list" id="vocab-list"></div>
+  </div>
+</div>
+
+<!-- MY WORDS VIEW -->
+<div class="view" id="v-mywords">
+  <div class="section-head">
+    <div class="section-title">Mis Palabras</div>
+    <div class="section-sub">Vocabulario que descubriste tú</div>
+  </div>
+  <div id="mw-topbar"></div>
+  <div class="view-scroll">
+    <div id="mw-list-container"></div>
+  </div>
+  <button class="mw-add-fab" onclick="openAddWordModal()">＋</button>
+</div>
+
+<!-- GRAMMAR VIEW -->
+<div class="view" id="v-grammar">
+  <div class="section-head">
+    <div class="section-title">Gramática</div>
+    <div class="section-sub" style="margin-bottom:14px">Reglas esenciales del inglés</div>
+  </div>
+  <div class="pill-tabs" id="grammar-tabs"></div>
+  <div class="view-scroll">
+    <div class="tips-list" id="tips-list"></div>
+  </div>
+</div>
+
+<!-- PROGRESS VIEW -->
+<div class="view" id="v-progress">
+  <div class="view-scroll">
+    <div class="section-head" style="margin-bottom:14px">
+      <div class="section-title">Progreso</div>
+    </div>
+    <div class="prog-hero">
+      <div class="prog-hero-title" id="prog-level-name">Nivel: Starter</div>
+      <div class="prog-hero-sub" id="prog-xp-sub">0 / 500 XP para el siguiente nivel</div>
+      <div class="prog-xp-bar-wrap"><div class="prog-xp-bar" id="prog-xp-bar" style="width:0%"></div></div>
+      <div class="prog-xp-label" id="prog-xp-label">Sigue practicando para ganar XP</div>
+    </div>
+    <div class="prog-stats">
+      <div class="prog-stat"><div class="prog-stat-num c-teal" id="ps-quiz">0</div><div class="prog-stat-label">Quizzes</div></div>
+      <div class="prog-stat"><div class="prog-stat-num c-gold" id="ps-correct">0</div><div class="prog-stat-label">Correctas</div></div>
+      <div class="prog-stat"><div class="prog-stat-num c-accent" id="ps-streak">0</div><div class="prog-stat-label">Racha</div></div>
+    </div>
+    <div class="prog-levels" id="prog-levels-list"></div>
+  </div>
+</div>
+
+<!-- FLASHCARD VIEW -->
+<div class="view" id="v-flashcard">
+  <div class="fc-topbar">
+    <button class="fc-back-btn" onclick="goBack()">‹</button>
+    <div class="fc-label" id="fc-label">Flashcards</div>
+    <div class="fc-counter-pill" id="fc-counter">1/10</div>
+  </div>
+  <div class="fc-prog-wrap"><div class="fc-prog-fill" id="fc-prog" style="width:10%"></div></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px;">
+    <div class="fc-scene">
+      <div class="fc-card" id="fc-card" onclick="flipCard()">
+        <div class="fc-face fc-front">
+          <div class="fc-hint">EN INGLÉS — toca para voltear</div>
+          <div class="fc-emoji-big" id="fc-emoji">📚</div>
+          <div class="fc-word-big" id="fc-word">Hello</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-hint">EN ESPAÑOL</div>
+          <div class="fc-translation" id="fc-tr">Hola</div>
+          <div class="fc-ex" id="fc-ex"></div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-hint-tap" id="fc-tap-hint">👆 Toca la tarjeta para ver la traducción</div>
+    <div class="fc-knew-row">
+      <button class="fc-knew-btn fc-knew-no" onclick="fcKnew(false)">😅 No la sé</button>
+      <button class="fc-knew-btn fc-knew-yes" onclick="fcKnew(true)">✅ Ya la sé</button>
+    </div>
+    <div class="fc-nav-row" style="margin-top:10px;">
+      <button class="fc-nav-btn fc-prev" onclick="fcPrev()">← Anterior</button>
+      <button class="fc-nav-btn fc-next" onclick="fcNext()">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ VIEW -->
+<div class="view" id="v-quiz">
+  <div class="quiz-topbar">
+    <button class="quiz-back" onclick="goBack()">‹</button>
+    <div class="quiz-label" id="quiz-label">Quiz</div>
+    <div class="quiz-score-pill" id="quiz-score-pill">0 pts</div>
+  </div>
+  <div class="quiz-prog-wrap"><div class="quiz-prog-fill" id="quiz-prog" style="width:0%"></div></div>
+  <div class="quiz-body">
+    <div class="quiz-qnum" id="quiz-qnum">Pregunta 1 de 10</div>
+    <div class="quiz-q" id="quiz-q"></div>
+    <div class="quiz-opts" id="quiz-opts"></div>
+    <div class="quiz-feedback" id="quiz-fb"></div>
+    <button class="quiz-next" id="quiz-next" onclick="nextQ()">Siguiente →</button>
+  </div>
+</div>
+
+<!-- PUZZLE VIEW -->
+<div class="view" id="v-puzzle">
+  <div class="puzzle-topbar">
+    <button class="pz-back" onclick="goBack()">‹</button>
+    <div class="pz-label" id="pz-label">Puzzle</div>
+    <div class="pz-timer" id="pz-timer">0:00</div>
+  </div>
+  <div class="puzzle-info"><strong>¿Cómo jugar?</strong> Toca 🔵 inglés, luego 🟡 español. Conecta todos los pares.</div>
+  <div class="pz-score-row">
+    <div class="pz-stat"><div class="pz-stat-num c-teal" id="pz-matched">0</div><div class="pz-stat-label">Pares</div></div>
+    <div class="pz-stat"><div class="pz-stat-num c-gold" id="pz-total">6</div><div class="pz-stat-label">Total</div></div>
+    <div class="pz-stat"><div class="pz-stat-num c-accent" id="pz-errors">0</div><div class="pz-stat-label">Errores</div></div>
+  </div>
+  <div class="view-scroll">
+    <div class="pz-grid" id="pz-grid"></div>
+    <div id="pz-complete-box"></div>
+  </div>
+</div>
+
+<!-- RESULT VIEW -->
+<div class="view" id="v-result">
+  <div class="res-emoji" id="res-emoji">🏆</div>
+  <div class="res-title" id="res-title">¡Excelente!</div>
+  <div class="res-sub" id="res-sub">Terminaste el quiz</div>
+  <div class="res-badges">
+    <div class="res-badge"><div class="res-badge-num c-teal" id="rb-score">0/0</div><div class="res-badge-label">Correctas</div></div>
+    <div class="res-badge"><div class="res-badge-num c-gold" id="rb-xp">+0 XP</div><div class="res-badge-label">Ganaste</div></div>
+    <div class="res-badge"><div class="res-badge-num c-purple" id="rb-streak">🔥 0</div><div class="res-badge-label">Racha</div></div>
+  </div>
+  <div class="res-score-ring" id="res-ring">
+    <div class="res-score-circle" id="res-circle" style="--pct:0deg">
+      <div class="res-score-inner">
+        <div class="res-score-num" id="res-pct">0%</div>
+        <div class="res-score-label">precisión</div>
+      </div>
+    </div>
+  </div>
+  <div class="res-btns">
+    <button class="res-btn res-retry" onclick="retryLast()">🔄 Intentar de nuevo</button>
+    <button class="res-btn res-back" onclick="goBack()">← Volver</button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" onclick="closeModal(event)">
+  <div id="modal-box">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModalBtn()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+const LEVELS = [
+  {
+    name: "Starter", tag: "Pre-A1", book: "Everybody Up Starter",
+    units: [
+      { title: "Welcome — Greetings", grammar: "Saludos, Pronombres I/You, Verbo To Be presente", vocab: [
+        {en:"Hello",es:"Hola",emoji:"👋",ex:"Hello! My name is Ana."},
+        {en:"Goodbye",es:"Adiós",emoji:"👋",ex:"Goodbye! See you tomorrow."},
+        {en:"What's your name?",es:"¿Cuál es tu nombre?",emoji:"🙋",ex:"What's your name? — My name is Luis."},
+        {en:"I am",es:"Yo soy",emoji:"🙋",ex:"I am a student."},
+        {en:"You are",es:"Tú eres",emoji:"👉",ex:"You are my friend."},
+        {en:"Yes",es:"Sí",emoji:"✅",ex:"Yes, I am."},
+        {en:"No",es:"No",emoji:"❌",ex:"No, I am not."},
+        {en:"Thank you",es:"Gracias",emoji:"🙏",ex:"Thank you very much!"},
+      ]},
+      { title: "Art Class — School Supplies", grammar: "Útiles escolares, Artículos A/An, 'It is'", vocab: [
+        {en:"Pencil",es:"Lápiz",emoji:"✏️",ex:"This is a pencil."},
+        {en:"Paper",es:"Papel",emoji:"📄",ex:"Give me the paper, please."},
+        {en:"Eraser",es:"Goma",emoji:"🧹",ex:"I need an eraser."},
+        {en:"Ruler",es:"Regla",emoji:"📏",ex:"It is a ruler."},
+        {en:"Book",es:"Libro",emoji:"📚",ex:"This is a book."},
+        {en:"Bag",es:"Mochila",emoji:"🎒",ex:"It is a bag."},
+        {en:"A",es:"Un/Una",emoji:"🅰️",ex:"A pencil, a book."},
+        {en:"An",es:"Un/Una (vocal)",emoji:"🔤",ex:"An eraser, an apple."},
+      ]},
+      { title: "Let's Play — Toys", grammar: "Juguetes, Demostrativos This/That, oraciones afirmativas", vocab: [
+        {en:"Ball",es:"Pelota",emoji:"⚽",ex:"This is a ball."},
+        {en:"Doll",es:"Muñeca",emoji:"🪆",ex:"That is a doll."},
+        {en:"Car",es:"Carro",emoji:"🚗",ex:"This is a toy car."},
+        {en:"Kite",es:"Cometa",emoji:"🪁",ex:"That is a kite."},
+        {en:"This",es:"Este/Esta",emoji:"👈",ex:"This is my toy."},
+        {en:"That",es:"Ese/Esa",emoji:"👉",ex:"That is your ball."},
+        {en:"My",es:"Mi/Mis",emoji:"🙋",ex:"This is my pencil."},
+        {en:"Your",es:"Tu/Tus",emoji:"👤",ex:"That is your book."},
+      ]},
+      { title: "Many Colors", grammar: "Colores como adjetivos, concordancia de número", vocab: [
+        {en:"Red",es:"Rojo",emoji:"🔴",ex:"The ball is red."},
+        {en:"Blue",es:"Azul",emoji:"🔵",ex:"The sky is blue."},
+        {en:"Green",es:"Verde",emoji:"🟢",ex:"The tree is green."},
+        {en:"Yellow",es:"Amarillo",emoji:"🟡",ex:"The sun is yellow."},
+        {en:"Orange",es:"Naranja",emoji:"🟠",ex:"The fruit is orange."},
+        {en:"Purple",es:"Morado",emoji:"🟣",ex:"The flower is purple."},
+        {en:"Pink",es:"Rosa",emoji:"🌸",ex:"The dress is pink."},
+        {en:"White",es:"Blanco",emoji:"⬜",ex:"The paper is white."},
+        {en:"Black",es:"Negro",emoji:"⬛",ex:"The pen is black."},
+      ]},
+      { title: "Counting — Numbers", grammar: "Números 1-20, plurales +s, How many?", vocab: [
+        {en:"One",es:"Uno",emoji:"1️⃣",ex:"I have one pencil."},
+        {en:"Two",es:"Dos",emoji:"2️⃣",ex:"Two books."},
+        {en:"Three",es:"Tres",emoji:"3️⃣",ex:"Three balls."},
+        {en:"Four",es:"Cuatro",emoji:"4️⃣",ex:"Four cats."},
+        {en:"Five",es:"Cinco",emoji:"5️⃣",ex:"Five stars."},
+        {en:"Ten",es:"Diez",emoji:"🔟",ex:"Ten pencils."},
+        {en:"How many?",es:"¿Cuántos?",emoji:"🔢",ex:"How many books? — Three."},
+        {en:"Pencils",es:"Lápices",emoji:"✏️",ex:"I have five pencils."},
+      ]},
+      { title: "Animals", grammar: "Mascotas y animales de granja, To Be 3ra persona", vocab: [
+        {en:"Cat",es:"Gato",emoji:"🐱",ex:"It is a cat."},
+        {en:"Dog",es:"Perro",emoji:"🐶",ex:"It is a dog."},
+        {en:"Bird",es:"Pájaro",emoji:"🐦",ex:"It is a bird."},
+        {en:"Fish",es:"Pez",emoji:"🐟",ex:"It is a fish."},
+        {en:"Cow",es:"Vaca",emoji:"🐄",ex:"It is a cow."},
+        {en:"Horse",es:"Caballo",emoji:"🐴",ex:"It is a horse."},
+        {en:"Pig",es:"Cerdo",emoji:"🐷",ex:"It is a pig."},
+        {en:"Rabbit",es:"Conejo",emoji:"🐰",ex:"It is a rabbit."},
+      ]},
+      { title: "Lunch — Food", grammar: "Frutas y alimentos, Like/Don't like", vocab: [
+        {en:"Apple",es:"Manzana",emoji:"🍎",ex:"I like apples."},
+        {en:"Banana",es:"Plátano",emoji:"🍌",ex:"I don't like bananas."},
+        {en:"Milk",es:"Leche",emoji:"🥛",ex:"I like milk."},
+        {en:"Bread",es:"Pan",emoji:"🍞",ex:"I like bread."},
+        {en:"I like",es:"Me gusta",emoji:"❤️",ex:"I like cats."},
+        {en:"I don't like",es:"No me gusta",emoji:"💔",ex:"I don't like fish."},
+        {en:"Orange",es:"Naranja (fruta)",emoji:"🍊",ex:"I like oranges."},
+        {en:"Water",es:"Agua",emoji:"💧",ex:"I like water."},
+      ]},
+      { title: "Things To Do — Actions", grammar: "Verbos de acción, Can (habilidades), Imperativos", vocab: [
+        {en:"Jump",es:"Saltar",emoji:"🦘",ex:"I can jump!"},
+        {en:"Run",es:"Correr",emoji:"🏃",ex:"I can run fast."},
+        {en:"Sing",es:"Cantar",emoji:"🎤",ex:"I can sing."},
+        {en:"Dance",es:"Bailar",emoji:"💃",ex:"I can dance."},
+        {en:"I can",es:"Yo puedo",emoji:"💪",ex:"I can swim."},
+        {en:"Stand up",es:"Levántate",emoji:"⬆️",ex:"Stand up, please."},
+        {en:"Sit down",es:"Siéntate",emoji:"⬇️",ex:"Sit down."},
+        {en:"Listen",es:"Escucha",emoji:"👂",ex:"Listen carefully."},
+      ]},
+    ]
+  },
+  {
+    name: "Elementary 1", tag: "A1.1", book: "Everybody Up 1",
+    units: [
+      { title: "First Day", grammar: "Saludos, Verbo To Be Am/Is/Are, Pronombres personales", vocab: [
+        {en:"I am",es:"Yo soy/estoy",emoji:"🙋",ex:"I am a student."},
+        {en:"He is",es:"Él es/está",emoji:"👦",ex:"He is my friend."},
+        {en:"She is",es:"Ella es/está",emoji:"👧",ex:"She is my teacher."},
+        {en:"We are",es:"Nosotros somos",emoji:"👥",ex:"We are friends."},
+        {en:"They are",es:"Ellos son",emoji:"👨‍👩‍👧",ex:"They are students."},
+        {en:"Friend",es:"Amigo/a",emoji:"🤝",ex:"She is my friend."},
+        {en:"Teacher",es:"Maestro/a",emoji:"👩‍🏫",ex:"She is my teacher."},
+        {en:"Student",es:"Estudiante",emoji:"🧑‍🎓",ex:"I am a student."},
+      ]},
+      { title: "Art Class", grammar: "Útiles, Demostrativos This/That singular", vocab: [
+        {en:"Crayon",es:"Crayón",emoji:"🖍️",ex:"This is a crayon."},
+        {en:"Scissors",es:"Tijeras",emoji:"✂️",ex:"That is a scissors."},
+        {en:"Glue",es:"Pegamento",emoji:"🫙",ex:"I need glue."},
+        {en:"Paint",es:"Pintura",emoji:"🎨",ex:"This is red paint."},
+        {en:"Draw",es:"Dibujar",emoji:"✏️",ex:"I can draw."},
+        {en:"Color",es:"Colorear",emoji:"🖌️",ex:"Color the apple red."},
+        {en:"Cut",es:"Cortar",emoji:"✂️",ex:"Cut the paper."},
+        {en:"Paste",es:"Pegar",emoji:"📋",ex:"Paste it here."},
+      ]},
+      { title: "Birthday Party", grammar: "Números, edad, How old?", vocab: [
+        {en:"Birthday",es:"Cumpleaños",emoji:"🎂",ex:"Happy birthday!"},
+        {en:"How old are you?",es:"¿Cuántos años tienes?",emoji:"🎈",ex:"How old are you? — I am eight."},
+        {en:"I am eight",es:"Tengo ocho años",emoji:"8️⃣",ex:"I am eight years old."},
+        {en:"Cake",es:"Pastel",emoji:"🍰",ex:"The cake is big."},
+        {en:"Candle",es:"Vela",emoji:"🕯️",ex:"I have eight candles."},
+        {en:"Present",es:"Regalo",emoji:"🎁",ex:"I have a present!"},
+        {en:"Party",es:"Fiesta",emoji:"🥳",ex:"This is a party!"},
+        {en:"Happy",es:"Feliz",emoji:"😊",ex:"I am happy."},
+      ]},
+      { title: "Home — Family", grammar: "Familia, adjetivos posesivos His/Her", vocab: [
+        {en:"Mom",es:"Mamá",emoji:"👩",ex:"My mom is nice."},
+        {en:"Dad",es:"Papá",emoji:"👨",ex:"My dad is tall."},
+        {en:"Brother",es:"Hermano",emoji:"👦",ex:"His brother is funny."},
+        {en:"Sister",es:"Hermana",emoji:"👧",ex:"Her sister is smart."},
+        {en:"Grandmother",es:"Abuela",emoji:"👵",ex:"His grandmother is kind."},
+        {en:"Grandfather",es:"Abuelo",emoji:"👴",ex:"Her grandfather is old."},
+        {en:"His",es:"Su (de él)",emoji:"👦",ex:"His book is blue."},
+        {en:"Her",es:"Su (de ella)",emoji:"👧",ex:"Her pencil is red."},
+      ]},
+      { title: "The Park — Activities", grammar: "Actividades, Presente continuo afirmativo: I am jumping", vocab: [
+        {en:"I am jumping",es:"Estoy saltando",emoji:"🦘",ex:"Look! I am jumping!"},
+        {en:"She is running",es:"Ella está corriendo",emoji:"🏃‍♀️",ex:"She is running fast."},
+        {en:"He is playing",es:"Él está jugando",emoji:"⚽",ex:"He is playing soccer."},
+        {en:"We are swimming",es:"Estamos nadando",emoji:"🏊",ex:"We are swimming."},
+        {en:"Swing",es:"Columpio",emoji:"🪂",ex:"I am on the swing."},
+        {en:"Slide",es:"Resbaladilla",emoji:"🛝",ex:"She is on the slide."},
+        {en:"Climb",es:"Trepar",emoji:"🧗",ex:"He is climbing."},
+        {en:"Play",es:"Jugar",emoji:"🎮",ex:"We are playing."},
+      ]},
+      { title: "The Zoo — Animals", grammar: "Animales, Can/Can't para habilidades", vocab: [
+        {en:"Lion",es:"León",emoji:"🦁",ex:"The lion can run."},
+        {en:"Elephant",es:"Elefante",emoji:"🐘",ex:"The elephant can swim."},
+        {en:"Monkey",es:"Mono",emoji:"🐒",ex:"The monkey can climb."},
+        {en:"Giraffe",es:"Jirafa",emoji:"🦒",ex:"The giraffe can't fly."},
+        {en:"Can",es:"Puede",emoji:"✅",ex:"The bird can fly."},
+        {en:"Can't",es:"No puede",emoji:"❌",ex:"The elephant can't fly."},
+        {en:"Fly",es:"Volar",emoji:"🦋",ex:"Birds can fly."},
+        {en:"Swim",es:"Nadar",emoji:"🏊",ex:"Fish can swim."},
+      ]},
+      { title: "Science Day — Body", grammar: "Partes del cuerpo, demostrativos This/That/These/Those", vocab: [
+        {en:"Head",es:"Cabeza",emoji:"🗣️",ex:"My head is round."},
+        {en:"Eyes",es:"Ojos",emoji:"👀",ex:"These are my eyes."},
+        {en:"Nose",es:"Nariz",emoji:"👃",ex:"This is my nose."},
+        {en:"Mouth",es:"Boca",emoji:"👄",ex:"This is my mouth."},
+        {en:"Hands",es:"Manos",emoji:"🤲",ex:"These are my hands."},
+        {en:"Feet",es:"Pies",emoji:"🦶",ex:"These are my feet."},
+        {en:"These",es:"Estos/Estas",emoji:"👈👈",ex:"These are pencils."},
+        {en:"Those",es:"Esos/Esas",emoji:"👉👉",ex:"Those are books."},
+      ]},
+      { title: "The Toy Store", grammar: "Juguetes, adjetivos calificativos: old, new, big, small", vocab: [
+        {en:"Big",es:"Grande",emoji:"🐘",ex:"The elephant is big."},
+        {en:"Small",es:"Pequeño",emoji:"🐭",ex:"The mouse is small."},
+        {en:"Old",es:"Viejo",emoji:"📦",ex:"That is an old toy."},
+        {en:"New",es:"Nuevo",emoji:"✨",ex:"This is a new car."},
+        {en:"Long",es:"Largo",emoji:"📏",ex:"The snake is long."},
+        {en:"Short",es:"Corto",emoji:"✂️",ex:"The pencil is short."},
+        {en:"Robot",es:"Robot",emoji:"🤖",ex:"This is a new robot."},
+        {en:"Train",es:"Tren",emoji:"🚂",ex:"The train is long."},
+      ]},
+    ]
+  },
+  {
+    name: "Elementary 2", tag: "A1.2", book: "Everybody Up 2",
+    units: [
+      { title: "How We Feel — Emotions", grammar: "Emociones, contracciones I'm/You're/He's", vocab: [
+        {en:"Happy",es:"Feliz",emoji:"😊",ex:"I'm happy today!"},
+        {en:"Sad",es:"Triste",emoji:"😢",ex:"She's sad."},
+        {en:"Hungry",es:"Hambriento",emoji:"🍽️",ex:"I'm hungry."},
+        {en:"Thirsty",es:"Sediento",emoji:"💧",ex:"He's thirsty."},
+        {en:"Tired",es:"Cansado",emoji:"😴",ex:"I'm tired."},
+        {en:"Scared",es:"Asustado",emoji:"😨",ex:"She's scared."},
+        {en:"Excited",es:"Emocionado",emoji:"🤩",ex:"I'm excited!"},
+        {en:"Angry",es:"Enojado",emoji:"😠",ex:"He's angry."},
+      ]},
+      { title: "In Town — Places", grammar: "Lugares, preposiciones: in, at, near, next to", vocab: [
+        {en:"Park",es:"Parque",emoji:"🌳",ex:"I am at the park."},
+        {en:"Store",es:"Tienda",emoji:"🏪",ex:"The store is near."},
+        {en:"Library",es:"Biblioteca",emoji:"📚",ex:"I am in the library."},
+        {en:"School",es:"Escuela",emoji:"🏫",ex:"I am at school."},
+        {en:"In",es:"En (adentro)",emoji:"📦",ex:"I am in the park."},
+        {en:"Near",es:"Cerca de",emoji:"📍",ex:"The store is near."},
+        {en:"Next to",es:"Al lado de",emoji:"↔️",ex:"The park is next to the store."},
+        {en:"At",es:"En (ubicación)",emoji:"📌",ex:"I am at school."},
+      ]},
+      { title: "Things To Eat — Food", grammar: "Alimentos, Presente Simple: I like/I want, contables e incontables", vocab: [
+        {en:"Apple",es:"Manzana",emoji:"🍎",ex:"I want an apple."},
+        {en:"Juice",es:"Jugo",emoji:"🥤",ex:"I like juice."},
+        {en:"Rice",es:"Arroz",emoji:"🍚",ex:"I want rice."},
+        {en:"Chicken",es:"Pollo",emoji:"🍗",ex:"I like chicken."},
+        {en:"I want",es:"Yo quiero",emoji:"🙋",ex:"I want a banana."},
+        {en:"Cookie",es:"Galleta",emoji:"🍪",ex:"I want a cookie."},
+        {en:"Sandwich",es:"Sándwich",emoji:"🥪",ex:"I want a sandwich."},
+        {en:"Soup",es:"Sopa",emoji:"🍲",ex:"I like soup."},
+      ]},
+      { title: "Things To Wear — Clothes", grammar: "Ropa, demostrativos, verbo Wear en presente", vocab: [
+        {en:"Shirt",es:"Camisa",emoji:"👕",ex:"I wear a shirt."},
+        {en:"Pants",es:"Pantalón",emoji:"👖",ex:"He wears pants."},
+        {en:"Shoes",es:"Zapatos",emoji:"👟",ex:"She wears shoes."},
+        {en:"Hat",es:"Sombrero",emoji:"🎩",ex:"He wears a hat."},
+        {en:"Dress",es:"Vestido",emoji:"👗",ex:"She wears a dress."},
+        {en:"Jacket",es:"Chamarra",emoji:"🧥",ex:"I wear a jacket."},
+        {en:"Socks",es:"Calcetines",emoji:"🧦",ex:"I wear socks."},
+        {en:"Wear",es:"Usar/Vestir",emoji:"🪡",ex:"I wear a blue shirt."},
+      ]},
+      { title: "Things To Do — Actions", grammar: "Can, habilidades y permisos, Presente Continuo Be+ing", vocab: [
+        {en:"I can jump",es:"Yo puedo saltar",emoji:"🦘",ex:"I can jump high!"},
+        {en:"I can swim",es:"Yo puedo nadar",emoji:"🏊",ex:"I can swim fast."},
+        {en:"I am reading",es:"Estoy leyendo",emoji:"📖",ex:"I am reading a book."},
+        {en:"I am writing",es:"Estoy escribiendo",emoji:"✍️",ex:"I am writing a letter."},
+        {en:"I am eating",es:"Estoy comiendo",emoji:"🍽️",ex:"I am eating pizza."},
+        {en:"Draw",es:"Dibujar",emoji:"🎨",ex:"I can draw."},
+        {en:"Cook",es:"Cocinar",emoji:"👨‍🍳",ex:"She can cook."},
+        {en:"Play",es:"Jugar",emoji:"🎮",ex:"We are playing."},
+      ]},
+      { title: "Home — House", grammar: "Partes de la casa, there is/there are, posesivos", vocab: [
+        {en:"Living room",es:"Sala",emoji:"🛋️",ex:"There is a sofa in the living room."},
+        {en:"Kitchen",es:"Cocina",emoji:"🍳",ex:"She is in the kitchen."},
+        {en:"Bedroom",es:"Recámara",emoji:"🛏️",ex:"My bedroom is big."},
+        {en:"Bathroom",es:"Baño",emoji:"🚿",ex:"The bathroom is clean."},
+        {en:"There is",es:"Hay (singular)",emoji:"1️⃣",ex:"There is a cat."},
+        {en:"There are",es:"Hay (plural)",emoji:"🔢",ex:"There are books."},
+        {en:"Table",es:"Mesa",emoji:"🪑",ex:"There is a table."},
+        {en:"Chair",es:"Silla",emoji:"🪑",ex:"There are four chairs."},
+      ]},
+      { title: "My Day — Routine", grammar: "Rutinas, Presente Simple 3ra persona: He eats", vocab: [
+        {en:"Wake up",es:"Despertar",emoji:"⏰",ex:"I wake up at 7."},
+        {en:"Eat breakfast",es:"Desayunar",emoji:"🥞",ex:"She eats breakfast."},
+        {en:"Go to school",es:"Ir a la escuela",emoji:"🏫",ex:"He goes to school."},
+        {en:"Sleep",es:"Dormir",emoji:"😴",ex:"She sleeps at 9."},
+        {en:"First",es:"Primero",emoji:"1️⃣",ex:"First, I wake up."},
+        {en:"Then",es:"Luego",emoji:"➡️",ex:"Then, I eat."},
+        {en:"He eats",es:"Él come",emoji:"🍽️",ex:"He eats rice."},
+        {en:"She goes",es:"Ella va",emoji:"🚶‍♀️",ex:"She goes to school."},
+      ]},
+      { title: "My Week", grammar: "Días de la semana, On+days, adverbios Always/Never", vocab: [
+        {en:"Monday",es:"Lunes",emoji:"📅",ex:"I have class on Monday."},
+        {en:"Tuesday",es:"Martes",emoji:"📅",ex:"On Tuesday I play."},
+        {en:"Wednesday",es:"Miércoles",emoji:"📅",ex:"On Wednesday I swim."},
+        {en:"Thursday",es:"Jueves",emoji:"📅",ex:"On Thursday I read."},
+        {en:"Friday",es:"Viernes",emoji:"📅",ex:"On Friday I rest."},
+        {en:"Always",es:"Siempre",emoji:"🔁",ex:"I always eat breakfast."},
+        {en:"Never",es:"Nunca",emoji:"🚫",ex:"I never skip school."},
+        {en:"On",es:"El (día)",emoji:"📌",ex:"On Monday I go to school."},
+      ]},
+    ]
+  },
+  {
+    name: "Pre-Intermediate 1", tag: "A2.1", book: "Everybody Up 3",
+    units: [
+      { title: "Things To Eat", grammar: "Contables e incontables, Presente Simple: I like/I want", vocab: [
+        {en:"Countable",es:"Contable",emoji:"🍎",ex:"An apple, two apples."},
+        {en:"Uncountable",es:"Incontable",emoji:"🥛",ex:"Milk, water, rice."},
+        {en:"How much?",es:"¿Cuánto?",emoji:"🤔",ex:"How much water?"},
+        {en:"How many?",es:"¿Cuántos?",emoji:"🔢",ex:"How many apples?"},
+        {en:"Vegetables",es:"Verduras",emoji:"🥦",ex:"I like vegetables."},
+        {en:"Meat",es:"Carne",emoji:"🥩",ex:"I want meat."},
+        {en:"Fruit",es:"Fruta",emoji:"🍓",ex:"I like fruit."},
+        {en:"Drink",es:"Bebida/Beber",emoji:"🥤",ex:"I want a drink."},
+      ]},
+      { title: "Around Town — Places", grammar: "Preposiciones de lugar: in, at, near, next to", vocab: [
+        {en:"Hospital",es:"Hospital",emoji:"🏥",ex:"The hospital is near."},
+        {en:"Police station",es:"Estación de policía",emoji:"🚔",ex:"The station is on that street."},
+        {en:"Bank",es:"Banco",emoji:"🏦",ex:"The bank is next to the store."},
+        {en:"Restaurant",es:"Restaurante",emoji:"🍽️",ex:"I am at a restaurant."},
+        {en:"Supermarket",es:"Supermercado",emoji:"🛒",ex:"The market is near."},
+        {en:"Church",es:"Iglesia",emoji:"⛪",ex:"The church is big."},
+        {en:"Hotel",es:"Hotel",emoji:"🏨",ex:"The hotel is in town."},
+        {en:"Museum",es:"Museo",emoji:"🏛️",ex:"I am at the museum."},
+      ]},
+      { title: "People in Town — Jobs", grammar: "Ocupaciones, To Be preguntas y negaciones, posesivos", vocab: [
+        {en:"Doctor",es:"Doctor",emoji:"👨‍⚕️",ex:"She is a doctor."},
+        {en:"Teacher",es:"Maestro/a",emoji:"👩‍🏫",ex:"He is a teacher."},
+        {en:"Police officer",es:"Policía",emoji:"👮",ex:"Are you a police officer?"},
+        {en:"Chef",es:"Chef",emoji:"👨‍🍳",ex:"She is a chef."},
+        {en:"Pilot",es:"Piloto",emoji:"✈️",ex:"He is a pilot."},
+        {en:"Are you?",es:"¿Eres tú?",emoji:"❓",ex:"Are you a teacher?"},
+        {en:"I am not",es:"Yo no soy",emoji:"❌",ex:"I am not a doctor."},
+        {en:"Firefighter",es:"Bombero",emoji:"🧑‍🚒",ex:"He is a firefighter."},
+      ]},
+      { title: "Getting Together — Social", grammar: "Presente Simple 3ra persona: he/she +s, Genitivo sajón", vocab: [
+        {en:"Genitivo 's",es:"Posesión ('s)",emoji:"'s",ex:"Mary's book is red."},
+        {en:"Family",es:"Familia",emoji:"👨‍👩‍👧",ex:"My family is big."},
+        {en:"Party",es:"Fiesta",emoji:"🎉",ex:"Mary's party is fun."},
+        {en:"He plays",es:"Él juega",emoji:"⚽",ex:"He plays soccer."},
+        {en:"She reads",es:"Ella lee",emoji:"📖",ex:"She reads every day."},
+        {en:"Meet",es:"Conocer/Reunirse",emoji:"🤝",ex:"We meet on Sundays."},
+        {en:"Friend",es:"Amigo/a",emoji:"👫",ex:"Ana's friend is nice."},
+        {en:"Invite",es:"Invitar",emoji:"💌",ex:"I invite my friends."},
+      ]},
+      { title: "Fun in the Park — Sports", grammar: "Verbos modales Can, Presente Continuo I am playing", vocab: [
+        {en:"Soccer",es:"Fútbol",emoji:"⚽",ex:"I can play soccer."},
+        {en:"Basketball",es:"Basquetbol",emoji:"🏀",ex:"He can play basketball."},
+        {en:"Baseball",es:"Béisbol",emoji:"⚾",ex:"She can play baseball."},
+        {en:"I am playing",es:"Estoy jugando",emoji:"🏃",ex:"I am playing soccer."},
+        {en:"I can run",es:"Puedo correr",emoji:"🏃",ex:"I can run fast."},
+        {en:"I can't fly",es:"No puedo volar",emoji:"🚫",ex:"I can't fly!"},
+        {en:"Sport",es:"Deporte",emoji:"🏅",ex:"I love sports."},
+        {en:"Team",es:"Equipo",emoji:"👥",ex:"My team is great."},
+      ]},
+      { title: "Helping Out — Chores", grammar: "Imperativos positivos y negativos, adverbios de frecuencia", vocab: [
+        {en:"Clean your room",es:"Limpia tu cuarto",emoji:"🧹",ex:"Clean your room now."},
+        {en:"Don't forget",es:"No olvides",emoji:"⚠️",ex:"Don't forget your book."},
+        {en:"Wash the dishes",es:"Lavar los trastes",emoji:"🍽️",ex:"Wash the dishes."},
+        {en:"Always",es:"Siempre",emoji:"🔁",ex:"I always wash my hands."},
+        {en:"Sometimes",es:"A veces",emoji:"🔀",ex:"I sometimes help."},
+        {en:"Never",es:"Nunca",emoji:"🚫",ex:"I never forget."},
+        {en:"Sweep",es:"Barrer",emoji:"🧹",ex:"Sweep the floor."},
+        {en:"Help",es:"Ayudar",emoji:"🤝",ex:"Help your mom."},
+      ]},
+      { title: "Out and About — Weather", grammar: "It impersonal para el clima, preposiciones de tiempo On/At", vocab: [
+        {en:"It is sunny",es:"Está soleado",emoji:"☀️",ex:"It is sunny today."},
+        {en:"It is raining",es:"Está lloviendo",emoji:"🌧️",ex:"It is raining now."},
+        {en:"It is cold",es:"Hace frío",emoji:"🥶",ex:"It is cold outside."},
+        {en:"It is hot",es:"Hace calor",emoji:"🥵",ex:"It is hot today."},
+        {en:"It is windy",es:"Hay viento",emoji:"💨",ex:"It is windy."},
+        {en:"On Monday",es:"El lunes",emoji:"📅",ex:"We go on Monday."},
+        {en:"At 3 o'clock",es:"A las 3",emoji:"🕒",ex:"Class is at 3 o'clock."},
+        {en:"Cloudy",es:"Nublado",emoji:"☁️",ex:"It is cloudy."},
+      ]},
+      { title: "Things We Use — Objects", grammar: "Objetos cotidianos, demostrativos, pronombres de objeto: me, him, her", vocab: [
+        {en:"Phone",es:"Teléfono",emoji:"📱",ex:"Give me the phone."},
+        {en:"Computer",es:"Computadora",emoji:"💻",ex:"Use the computer."},
+        {en:"Me",es:"Me/A mí",emoji:"🙋",ex:"Give it to me."},
+        {en:"Him",es:"A él",emoji:"👦",ex:"Give it to him."},
+        {en:"Her",es:"A ella",emoji:"👧",ex:"Give it to her."},
+        {en:"Them",es:"A ellos",emoji:"👥",ex:"Help them."},
+        {en:"Us",es:"A nosotros",emoji:"👨‍👩‍👧",ex:"Help us."},
+        {en:"Tablet",es:"Tableta",emoji:"📱",ex:"That tablet is new."},
+      ]},
+    ]
+  },
+  {
+    name: "Pre-Intermediate 2", tag: "A2.2", book: "Everybody Up 4",
+    units: [
+      { title: "Fun Outdoors", grammar: "Presente Continuo gerundio, preposiciones at/in/on", vocab: [
+        {en:"Camping",es:"Acampar",emoji:"⛺",ex:"We are camping."},
+        {en:"Hiking",es:"Senderismo",emoji:"🥾",ex:"They are hiking."},
+        {en:"Fishing",es:"Pescar",emoji:"🎣",ex:"He is fishing."},
+        {en:"I am camping",es:"Estoy acampando",emoji:"🏕️",ex:"I am camping."},
+        {en:"At the beach",es:"En la playa",emoji:"🏖️",ex:"We are at the beach."},
+        {en:"In the forest",es:"En el bosque",emoji:"🌲",ex:"They are in the forest."},
+        {en:"On the mountain",es:"En la montaña",emoji:"⛰️",ex:"We are on the mountain."},
+        {en:"Outdoor",es:"Al aire libre",emoji:"🌿",ex:"Outdoor activities are fun."},
+      ]},
+      { title: "Land and Sea — Comparisons", grammar: "Adjetivos comparativos: taller than, bigger than", vocab: [
+        {en:"Taller than",es:"Más alto que",emoji:"📏",ex:"The giraffe is taller than the horse."},
+        {en:"Bigger than",es:"Más grande que",emoji:"🐘",ex:"The elephant is bigger than the cat."},
+        {en:"Faster than",es:"Más rápido que",emoji:"🏃",ex:"The cheetah is faster than the dog."},
+        {en:"Smaller than",es:"Más pequeño que",emoji:"🐭",ex:"The mouse is smaller than the cat."},
+        {en:"Which?",es:"¿Cuál?",emoji:"❓",ex:"Which one is faster?"},
+        {en:"Ocean",es:"Océano",emoji:"🌊",ex:"The ocean is huge."},
+        {en:"Mountain",es:"Montaña",emoji:"⛰️",ex:"The mountain is taller."},
+        {en:"River",es:"Río",emoji:"🏞️",ex:"The river is longer."},
+      ]},
+      { title: "Appearance — Description", grammar: "Verbo To Have posesión, orden de adjetivos", vocab: [
+        {en:"She has long hair",es:"Ella tiene cabello largo",emoji:"💇‍♀️",ex:"She has long hair."},
+        {en:"He has blue eyes",es:"Él tiene ojos azules",emoji:"👀",ex:"He has blue eyes."},
+        {en:"Tall",es:"Alto",emoji:"🏀",ex:"He is tall."},
+        {en:"Short",es:"Bajo",emoji:"📏",ex:"She is short."},
+        {en:"Curly hair",es:"Cabello rizado",emoji:"🌀",ex:"She has curly hair."},
+        {en:"Straight hair",es:"Cabello lacio",emoji:"💇",ex:"He has straight hair."},
+        {en:"Has",es:"Tiene",emoji:"✅",ex:"She has a red bag."},
+        {en:"Have",es:"Tener/Tengo",emoji:"🤲",ex:"I have a dog."},
+      ]},
+      { title: "Last Week — Past", grammar: "Pasado Simple: was/were, verbos regulares +ed", vocab: [
+        {en:"Was",es:"Era/Estaba (sing.)",emoji:"⏮️",ex:"I was at school."},
+        {en:"Were",es:"Eran/Estaban (pl.)",emoji:"⏮️",ex:"They were happy."},
+        {en:"Visited",es:"Visitó/Visité",emoji:"🗺️",ex:"I visited the museum."},
+        {en:"Played",es:"Jugó/Jugué",emoji:"⚽",ex:"He played soccer."},
+        {en:"Walked",es:"Caminó/Caminé",emoji:"🚶",ex:"We walked to school."},
+        {en:"Yesterday",es:"Ayer",emoji:"📅",ex:"Yesterday I was at home."},
+        {en:"Last week",es:"La semana pasada",emoji:"📆",ex:"Last week we played."},
+        {en:"Watched",es:"Vio/Vi",emoji:"📺",ex:"She watched a movie."},
+      ]},
+      { title: "A Day Out — Irregular Verbs", grammar: "Pasado Simple verbos irregulares: go/went, see/saw", vocab: [
+        {en:"Went",es:"Fue/Fui",emoji:"🚶",ex:"I went to the park."},
+        {en:"Saw",es:"Vio/Vi",emoji:"👁️",ex:"She saw a movie."},
+        {en:"Ate",es:"Comió/Comí",emoji:"🍽️",ex:"He ate pizza."},
+        {en:"Had",es:"Tuvo/Tuve",emoji:"✅",ex:"I had fun."},
+        {en:"Came",es:"Vino/Vine",emoji:"🚪",ex:"She came to school."},
+        {en:"Museum",es:"Museo",emoji:"🏛️",ex:"I went to the museum."},
+        {en:"Cinema",es:"Cine",emoji:"🎬",ex:"We went to the cinema."},
+        {en:"Last",es:"Último/Pasado",emoji:"⏮️",ex:"Last Sunday I went out."},
+      ]},
+      { title: "Being Creative — Arts", grammar: "Adverbios de modo: quietly/carefully, modal Could", vocab: [
+        {en:"Carefully",es:"Cuidadosamente",emoji:"🎯",ex:"Draw carefully."},
+        {en:"Quickly",es:"Rápidamente",emoji:"⚡",ex:"She paints quickly."},
+        {en:"Quietly",es:"Silenciosamente",emoji:"🤫",ex:"Work quietly."},
+        {en:"Could",es:"Podía (pasado de can)",emoji:"⏮️",ex:"When I was 5, I could draw."},
+        {en:"Art",es:"Arte",emoji:"🎨",ex:"I love art."},
+        {en:"Craft",es:"Manualidad",emoji:"✂️",ex:"We do crafts."},
+        {en:"Make",es:"Hacer/Hacer",emoji:"🛠️",ex:"She makes beautiful art."},
+        {en:"Create",es:"Crear",emoji:"💡",ex:"I can create art."},
+      ]},
+      { title: "Things To Be — Future", grammar: "Futuro Be Going To, artículos con profesiones", vocab: [
+        {en:"I am going to be",es:"Voy a ser",emoji:"🚀",ex:"I am going to be a doctor."},
+        {en:"She is going to",es:"Ella va a",emoji:"👩",ex:"She is going to study."},
+        {en:"A doctor",es:"Un médico",emoji:"👨‍⚕️",ex:"I want to be a doctor."},
+        {en:"An engineer",es:"Un ingeniero",emoji:"👷",ex:"He wants to be an engineer."},
+        {en:"Future",es:"Futuro",emoji:"🔮",ex:"My future is bright."},
+        {en:"Dream",es:"Sueño",emoji:"💭",ex:"My dream is to be a pilot."},
+        {en:"Study",es:"Estudiar",emoji:"📚",ex:"I am going to study."},
+        {en:"Work",es:"Trabajar",emoji:"💼",ex:"She is going to work."},
+      ]},
+      { title: "On Vacation — Travel", grammar: "Pronombres de objeto, repaso de futuro", vocab: [
+        {en:"Vacation",es:"Vacaciones",emoji:"🏖️",ex:"I am going on vacation."},
+        {en:"Suitcase",es:"Maleta",emoji:"🧳",ex:"Pack your suitcase."},
+        {en:"Passport",es:"Pasaporte",emoji:"📘",ex:"Don't forget your passport."},
+        {en:"Hotel",es:"Hotel",emoji:"🏨",ex:"We are going to the hotel."},
+        {en:"Beach",es:"Playa",emoji:"🏖️",ex:"I love the beach."},
+        {en:"Give it to me",es:"Dámelo",emoji:"🤲",ex:"Give it to me, please."},
+        {en:"Help us",es:"Ayúdanos",emoji:"🙋",ex:"Help us carry this."},
+        {en:"Pack",es:"Empacar",emoji:"📦",ex:"Pack your bag."},
+      ]},
+    ]
+  },
+  {
+    name: "Intermediate 1", tag: "B1.1", book: "Everybody Up 5",
+    units: [
+      { title: "Vacation — Past Simple", grammar: "Pasado Simple: was/were + verbos regulares e irregulares", vocab: [
+        {en:"I went",es:"Fui",emoji:"✈️",ex:"I went to Cancún."},
+        {en:"I visited",es:"Visité",emoji:"🗺️",ex:"I visited the museum."},
+        {en:"I had fun",es:"Me divertí",emoji:"🎉",ex:"I had fun at the party."},
+        {en:"Last summer",es:"El verano pasado",emoji:"☀️",ex:"Last summer I went to the beach."},
+        {en:"I stayed",es:"Me quedé",emoji:"🏠",ex:"I stayed at a hotel."},
+        {en:"I saw",es:"Vi",emoji:"👁️",ex:"I saw dolphins!"},
+        {en:"Trip",es:"Viaje",emoji:"🗺️",ex:"The trip was amazing."},
+        {en:"Amazing",es:"Increíble",emoji:"🤩",ex:"It was amazing!"},
+      ]},
+      { title: "Camping — Possessives", grammar: "Whose, pronombres posesivos: mine/yours/his/hers", vocab: [
+        {en:"Whose?",es:"¿De quién?",emoji:"❓",ex:"Whose bag is this?"},
+        {en:"Mine",es:"Mío/a",emoji:"🙋",ex:"It is mine."},
+        {en:"Yours",es:"Tuyo/a",emoji:"👉",ex:"That is yours."},
+        {en:"His",es:"El de él",emoji:"👦",ex:"That bag is his."},
+        {en:"Hers",es:"El de ella",emoji:"👧",ex:"This jacket is hers."},
+        {en:"Tent",es:"Tienda de campaña",emoji:"⛺",ex:"Whose tent is this? Mine!"},
+        {en:"Sleeping bag",es:"Bolsa de dormir",emoji:"🛏️",ex:"This sleeping bag is his."},
+        {en:"Backpack",es:"Mochila",emoji:"🎒",ex:"That backpack is yours."},
+      ]},
+      { title: "Class Party — Quantifiers", grammar: "Contables e incontables, some/any/a lot of", vocab: [
+        {en:"Some",es:"Algo de / Algunos",emoji:"✨",ex:"I need some juice."},
+        {en:"Any",es:"Ningún/Algún (neg/preg)",emoji:"❓",ex:"Is there any cake?"},
+        {en:"A lot of",es:"Mucho/Muchos",emoji:"🔢",ex:"There is a lot of food."},
+        {en:"Balloons",es:"Globos",emoji:"🎈",ex:"We need some balloons."},
+        {en:"Decoration",es:"Decoración",emoji:"🎉",ex:"We have a lot of decorations."},
+        {en:"Music",es:"Música",emoji:"🎵",ex:"Is there any music?"},
+        {en:"Snack",es:"Bocadillo",emoji:"🍿",ex:"I want some snacks."},
+        {en:"Invite",es:"Invitar",emoji:"💌",ex:"Let's invite some friends."},
+      ]},
+      { title: "Amazon Rainforest", grammar: "Comparativos, Presente Continuo para acciones en progreso", vocab: [
+        {en:"Rainforest",es:"Selva tropical",emoji:"🌴",ex:"The Amazon rainforest is huge."},
+        {en:"More beautiful than",es:"Más hermoso que",emoji:"🌺",ex:"The rainforest is more beautiful than the desert."},
+        {en:"Smaller than",es:"Más pequeño que",emoji:"🐜",ex:"The ant is smaller than the bird."},
+        {en:"Animals",es:"Animales",emoji:"🦜",ex:"Many animals live here."},
+        {en:"Trees",es:"Árboles",emoji:"🌳",ex:"The trees are tall."},
+        {en:"Environment",es:"Medio ambiente",emoji:"🌍",ex:"We protect the environment."},
+        {en:"Endangered",es:"En peligro",emoji:"⚠️",ex:"This animal is endangered."},
+        {en:"Protect",es:"Proteger",emoji:"🛡️",ex:"We must protect nature."},
+      ]},
+      { title: "Busy Students", grammar: "Adverbios de frecuencia, Have To para obligaciones", vocab: [
+        {en:"I have to",es:"Tengo que",emoji:"📌",ex:"I have to study."},
+        {en:"She has to",es:"Ella tiene que",emoji:"👧",ex:"She has to do homework."},
+        {en:"Usually",es:"Usualmente",emoji:"🔄",ex:"I usually study at night."},
+        {en:"Sometimes",es:"A veces",emoji:"🔀",ex:"Sometimes I forget."},
+        {en:"Homework",es:"Tarea",emoji:"📝",ex:"I have to do my homework."},
+        {en:"Study",es:"Estudiar",emoji:"📚",ex:"We have to study."},
+        {en:"Test",es:"Examen",emoji:"📋",ex:"I have a test tomorrow."},
+        {en:"Deadline",es:"Fecha límite",emoji:"⏰",ex:"The deadline is Friday."},
+      ]},
+      { title: "Making Things — Crafts", grammar: "Imperativos para instrucciones, adverbios de modo", vocab: [
+        {en:"Cut carefully",es:"Corta cuidadosamente",emoji:"✂️",ex:"Cut the paper carefully."},
+        {en:"Glue slowly",es:"Pega despacio",emoji:"🫙",ex:"Glue it slowly."},
+        {en:"Paint quickly",es:"Pinta rápido",emoji:"🎨",ex:"Paint it quickly."},
+        {en:"Fold",es:"Doblar",emoji:"📄",ex:"Fold the paper."},
+        {en:"Mix",es:"Mezclar",emoji:"🥣",ex:"Mix the colors."},
+        {en:"Carefully",es:"Con cuidado",emoji:"🎯",ex:"Work carefully."},
+        {en:"Material",es:"Material",emoji:"🧱",ex:"What material do you need?"},
+        {en:"Step",es:"Paso",emoji:"👣",ex:"Follow each step."},
+      ]},
+      { title: "World Travel — Future", grammar: "Be Going To para planes, preposiciones de movimiento", vocab: [
+        {en:"I am going to travel",es:"Voy a viajar",emoji:"✈️",ex:"I am going to travel to Japan."},
+        {en:"Through",es:"A través de",emoji:"🚀",ex:"We go through the tunnel."},
+        {en:"Across",es:"Al cruzar",emoji:"🌉",ex:"We walk across the bridge."},
+        {en:"From",es:"Desde",emoji:"📍",ex:"I come from Mexico."},
+        {en:"To",es:"Hacia/A",emoji:"🗺️",ex:"I am going to Spain."},
+        {en:"Destination",es:"Destino",emoji:"📌",ex:"Our destination is France."},
+        {en:"Culture",es:"Cultura",emoji:"🏛️",ex:"I love learning about culture."},
+        {en:"Language",es:"Idioma",emoji:"🗣️",ex:"I am learning a new language."},
+      ]},
+      { title: "Computers — Technology", grammar: "Wh Questions avanzadas, Presente Simple preguntas/negaciones", vocab: [
+        {en:"Computer",es:"Computadora",emoji:"💻",ex:"I use the computer."},
+        {en:"Internet",es:"Internet",emoji:"🌐",ex:"I use the internet."},
+        {en:"How often?",es:"¿Con qué frecuencia?",emoji:"🔁",ex:"How often do you use it?"},
+        {en:"How many?",es:"¿Cuántos?",emoji:"🔢",ex:"How many apps do you have?"},
+        {en:"Do you?",es:"¿Tú (verbo)?",emoji:"❓",ex:"Do you use a computer?"},
+        {en:"I don't",es:"Yo no",emoji:"❌",ex:"I don't have a tablet."},
+        {en:"Screen",es:"Pantalla",emoji:"🖥️",ex:"The screen is big."},
+        {en:"Keyboard",es:"Teclado",emoji:"⌨️",ex:"Type on the keyboard."},
+      ]},
+    ]
+  },
+  {
+    name: "Intermediate 2", tag: "B1.2", book: "Everybody Up 6",
+    units: [
+      { title: "Getting Around — Transport", grammar: "Preposiciones by/on/to, Presente Simple horarios", vocab: [
+        {en:"By bus",es:"En autobús",emoji:"🚌",ex:"I go by bus."},
+        {en:"By car",es:"En carro",emoji:"🚗",ex:"She goes by car."},
+        {en:"On foot",es:"A pie",emoji:"🚶",ex:"I walk on foot."},
+        {en:"To school",es:"A la escuela",emoji:"🏫",ex:"I go to school."},
+        {en:"Route",es:"Ruta",emoji:"🗺️",ex:"The route is long."},
+        {en:"Schedule",es:"Horario",emoji:"📅",ex:"The bus schedule is at 8."},
+        {en:"Subway",es:"Metro",emoji:"🚇",ex:"She takes the subway."},
+        {en:"Traffic",es:"Tráfico",emoji:"🚦",ex:"There is traffic today."},
+      ]},
+      { title: "Family Life — Dynamics", grammar: "Adjetivos posesivos: my/your/his/her/our/their, Genitivo 's", vocab: [
+        {en:"Our family",es:"Nuestra familia",emoji:"👨‍👩‍👧‍👦",ex:"Our family is big."},
+        {en:"Their home",es:"Su hogar (de ellos)",emoji:"🏠",ex:"Their home is beautiful."},
+        {en:"Mom's job",es:"El trabajo de mamá",emoji:"👩‍💼",ex:"Mom's job is important."},
+        {en:"Dad's car",es:"El carro de papá",emoji:"🚗",ex:"Dad's car is red."},
+        {en:"Responsibility",es:"Responsabilidad",emoji:"💪",ex:"I have responsibilities."},
+        {en:"Together",es:"Juntos",emoji:"🤝",ex:"We do it together."},
+        {en:"Celebrate",es:"Celebrar",emoji:"🎉",ex:"We celebrate together."},
+        {en:"Support",es:"Apoyar",emoji:"🫂",ex:"We support each other."},
+      ]},
+      { title: "Student Life", grammar: "Adverbios de frecuencia, Presente Simple 3ra persona reglas de 's'", vocab: [
+        {en:"She studies",es:"Ella estudia",emoji:"📚",ex:"She studies every day."},
+        {en:"He teaches",es:"Él enseña",emoji:"👨‍🏫",ex:"He teaches English."},
+        {en:"Math",es:"Matemáticas",emoji:"🔢",ex:"I like math."},
+        {en:"Science",es:"Ciencias",emoji:"🔬",ex:"She loves science."},
+        {en:"History",es:"Historia",emoji:"📜",ex:"He studies history."},
+        {en:"Usually",es:"Usualmente",emoji:"🔄",ex:"She usually reads."},
+        {en:"Grade",es:"Calificación",emoji:"📊",ex:"I got a good grade."},
+        {en:"Campus",es:"Campus",emoji:"🏛️",ex:"Our campus is big."},
+      ]},
+      { title: "Wants and Needs", grammar: "Verbos infinitivos: Want to / Need to, cuantificadores", vocab: [
+        {en:"I want to",es:"Quiero",emoji:"🎯",ex:"I want to travel."},
+        {en:"I need to",es:"Necesito",emoji:"📌",ex:"I need to study."},
+        {en:"She wants to",es:"Ella quiere",emoji:"🌟",ex:"She wants to be a doctor."},
+        {en:"He needs to",es:"Él necesita",emoji:"💡",ex:"He needs to practice."},
+        {en:"Basic needs",es:"Necesidades básicas",emoji:"🏠",ex:"Food is a basic need."},
+        {en:"Food",es:"Comida",emoji:"🍲",ex:"I need food."},
+        {en:"Water",es:"Agua",emoji:"💧",ex:"We need water."},
+        {en:"Education",es:"Educación",emoji:"🎓",ex:"Education is important."},
+      ]},
+      { title: "Around Town — Directions", grammar: "Preposiciones: across from, between, next to, There is/are", vocab: [
+        {en:"Across from",es:"Frente a",emoji:"↔️",ex:"The store is across from the bank."},
+        {en:"Between",es:"Entre",emoji:"↕️",ex:"The park is between two streets."},
+        {en:"Next to",es:"Al lado de",emoji:"➡️",ex:"The café is next to the library."},
+        {en:"There is",es:"Hay (sing.)",emoji:"1️⃣",ex:"There is a park near here."},
+        {en:"There are",es:"Hay (pl.)",emoji:"🔢",ex:"There are two banks."},
+        {en:"Turn left",es:"Gira a la izquierda",emoji:"⬅️",ex:"Turn left at the corner."},
+        {en:"Turn right",es:"Gira a la derecha",emoji:"➡️",ex:"Turn right here."},
+        {en:"Straight ahead",es:"Todo derecho",emoji:"⬆️",ex:"Go straight ahead."},
+      ]},
+      { title: "Our Planet — Environment", grammar: "Comparativos y superlativos, Presente Simple para hechos", vocab: [
+        {en:"The longest",es:"El más largo",emoji:"📏",ex:"The Amazon is the longest river."},
+        {en:"The biggest",es:"El más grande",emoji:"🐳",ex:"The blue whale is the biggest animal."},
+        {en:"More important than",es:"Más importante que",emoji:"⭐",ex:"Nature is more important than money."},
+        {en:"Recycle",es:"Reciclar",emoji:"♻️",ex:"We recycle paper."},
+        {en:"Pollution",es:"Contaminación",emoji:"🏭",ex:"Pollution is bad."},
+        {en:"Climate",es:"Clima",emoji:"🌡️",ex:"Climate change is serious."},
+        {en:"Planet",es:"Planeta",emoji:"🌍",ex:"We love our planet."},
+        {en:"Protect",es:"Proteger",emoji:"🛡️",ex:"We must protect nature."},
+      ]},
+      { title: "Achievements — Past Irregular", grammar: "Pasado Simple verbos irregulares, Can/Could habilidades", vocab: [
+        {en:"I achieved",es:"Logré",emoji:"🏆",ex:"I achieved my goal!"},
+        {en:"I wrote",es:"Escribí",emoji:"✍️",ex:"I wrote a story."},
+        {en:"I built",es:"Construí",emoji:"🏗️",ex:"I built a birdhouse."},
+        {en:"I could",es:"Yo podía (pasado)",emoji:"⏮️",ex:"I could run fast when I was young."},
+        {en:"Achievement",es:"Logro",emoji:"🎖️",ex:"This is my achievement."},
+        {en:"Success",es:"Éxito",emoji:"🌟",ex:"Success comes from effort."},
+        {en:"Effort",es:"Esfuerzo",emoji:"💪",ex:"I put in a lot of effort."},
+        {en:"Goal",es:"Meta",emoji:"🎯",ex:"My goal is to speak English."},
+      ]},
+      { title: "Graduation Day — Future Plans", grammar: "Futuro Be Going To, Wh Questions sobre el futuro", vocab: [
+        {en:"I am going to graduate",es:"Voy a graduarme",emoji:"🎓",ex:"I am going to graduate this year."},
+        {en:"What are you going to do?",es:"¿Qué vas a hacer?",emoji:"❓",ex:"What are you going to do next year?"},
+        {en:"University",es:"Universidad",emoji:"🏛️",ex:"I am going to university."},
+        {en:"Career",es:"Carrera",emoji:"💼",ex:"My career is important."},
+        {en:"Graduate",es:"Graduarse",emoji:"🎓",ex:"She is going to graduate."},
+        {en:"Ceremony",es:"Ceremonia",emoji:"🎉",ex:"The ceremony is exciting."},
+        {en:"Diploma",es:"Diploma",emoji:"📜",ex:"I will receive my diploma."},
+        {en:"Future",es:"Futuro",emoji:"🔮",ex:"My future is bright."},
+      ]},
+    ]
+  }
+];
+
+const EXTRA_VOCAB = [
+ [[{en:"Excuse me",es:"Disculpe",emoji:"🙋",ex:"Excuse me, what is your name?"},{en:"Sorry",es:"Lo siento",emoji:"😔",ex:"Sorry, I do not understand."},{en:"Repeat please",es:"Repita por favor",emoji:"🔁",ex:"Repeat please, teacher."}],[{en:"Table",es:"Mesa",emoji:"🪑",ex:"Put it on the table."},{en:"Chair",es:"Silla",emoji:"🪑",ex:"Sit on the chair."},{en:"Board",es:"Pizarron",emoji:"📋",ex:"Look at the board."}],[{en:"Brown",es:"Cafe / Marron",emoji:"🟤",ex:"The dog is brown."},{en:"Gray",es:"Gris",emoji:"🩶",ex:"The cat is gray."},{en:"Toy box",es:"Caja de juguetes",emoji:"📦",ex:"Put it in the toy box."}],[{en:"Eleven",es:"Once",emoji:"1️⃣",ex:"Eleven students."},{en:"Twelve",es:"Doce",emoji:"2️⃣",ex:"Twelve pencils."},{en:"Fifteen",es:"Quince",emoji:"🔢",ex:"Fifteen days."}],[{en:"Frog",es:"Rana",emoji:"🐸",ex:"It is a frog."},{en:"Butterfly",es:"Mariposa",emoji:"🦋",ex:"The butterfly is beautiful."},{en:"Turtle",es:"Tortuga",emoji:"🐢",ex:"The turtle is slow."}],[{en:"Strawberry",es:"Fresa",emoji:"🍓",ex:"I love strawberries."},{en:"Grape",es:"Uva",emoji:"🍇",ex:"I like grapes."},{en:"Cheese",es:"Queso",emoji:"🧀",ex:"I like cheese."}],[{en:"Clap",es:"Aplaudir",emoji:"👏",ex:"Clap your hands!"},{en:"Stop",es:"Para",emoji:"🛑",ex:"Stop! Do not run."},{en:"Touch",es:"Toca",emoji:"👆",ex:"Touch your nose."}],[{en:"Back",es:"Espalda",emoji:"🫸",ex:"My back hurts."},{en:"Shoulder",es:"Hombro",emoji:"💪",ex:"I have two shoulders."},{en:"Tummy",es:"Pancita",emoji:"🫃",ex:"My tummy is full."}]],
+ [[{en:"Classmate",es:"Compañero de clase",emoji:"🧑‍🤝‍🧑",ex:"She is my classmate."},{en:"Good job",es:"Buen trabajo",emoji:"⭐",ex:"Good job! You did it."},{en:"Well done",es:"Muy bien",emoji:"🎉",ex:"Well done!"}],[{en:"Desk",es:"Escritorio",emoji:"🗂️",ex:"Put it on the desk."},{en:"Shelf",es:"Estante",emoji:"📚",ex:"The books are on the shelf."},{en:"Whiteboard",es:"Pizarron blanco",emoji:"📋",ex:"Write on the whiteboard."}],[{en:"How old is she",es:"Cuantos anos tiene ella",emoji:"❓",ex:"How old is she? She is ten."},{en:"Eleven",es:"Once",emoji:"1️⃣",ex:"She is eleven."},{en:"Twelve",es:"Doce",emoji:"2️⃣",ex:"He is twelve."}],[{en:"Cousin",es:"Primo / Prima",emoji:"👫",ex:"My cousin is nice."},{en:"Twin",es:"Gemelo / Gemela",emoji:"👯",ex:"They are twins."},{en:"Only child",es:"Hijo unico",emoji:"👦",ex:"I am an only child."}],[{en:"Race",es:"Carrera",emoji:"🏁",ex:"I won the race!"},{en:"Playground",es:"Patio de juegos",emoji:"🛝",ex:"We play at the playground."},{en:"Tired",es:"Cansado",emoji:"😴",ex:"I am tired after running."}],[{en:"Crocodile",es:"Cocodrilo",emoji:"🐊",ex:"The crocodile can swim."},{en:"Hippo",es:"Hipopotamo",emoji:"🦛",ex:"The hippo is big."},{en:"Bear",es:"Oso",emoji:"🐻",ex:"The bear can run."}],[{en:"Shoulder",es:"Hombro",emoji:"💪",ex:"I have two shoulders."},{en:"Chin",es:"Barbilla",emoji:"🫢",ex:"Touch your chin."},{en:"Cheek",es:"Mejilla",emoji:"😊",ex:"She has red cheeks."}],[{en:"Soft",es:"Suave",emoji:"🪶",ex:"The rabbit is soft."},{en:"Hard",es:"Duro",emoji:"🪨",ex:"The rock is hard."},{en:"Fun",es:"Divertido",emoji:"🎉",ex:"This game is fun!"}]],
+ [[{en:"Nervous",es:"Nervioso",emoji:"😬",ex:"I am nervous about the test."},{en:"Proud",es:"Orgulloso",emoji:"🦁",ex:"I am proud of you!"},{en:"Embarrassed",es:"Avergonzado",emoji:"😳",ex:"He is embarrassed."}],[{en:"Bakery",es:"Panaderia",emoji:"🥖",ex:"The bakery is near."},{en:"Gas station",es:"Gasolinera",emoji:"⛽",ex:"The gas station is open."},{en:"Straight ahead",es:"Todo derecho",emoji:"⬆️",ex:"Go straight ahead."}],[{en:"Tortilla",es:"Tortilla",emoji:"🫓",ex:"I like tortillas."},{en:"Beans",es:"Frijoles",emoji:"🫘",ex:"I want beans."},{en:"Salad",es:"Ensalada",emoji:"🥗",ex:"I like salad."}],[{en:"Sweater",es:"Sueter",emoji:"🧶",ex:"I wear a sweater."},{en:"Uniform",es:"Uniforme",emoji:"👕",ex:"I wear a uniform."},{en:"T-shirt",es:"Camiseta",emoji:"👕",ex:"I wear a blue t-shirt."}],[{en:"I am singing",es:"Estoy cantando",emoji:"🎤",ex:"I am singing a song."},{en:"I am drawing",es:"Estoy dibujando",emoji:"✏️",ex:"I am drawing a cat."},{en:"I am dancing",es:"Estoy bailando",emoji:"💃",ex:"She is dancing."}],[{en:"Lamp",es:"Lampara",emoji:"💡",ex:"Turn on the lamp."},{en:"Fridge",es:"Refrigerador",emoji:"🧊",ex:"The milk is in the fridge."},{en:"Microwave",es:"Microondas",emoji:"📡",ex:"Heat it in the microwave."}],[{en:"Get dressed",es:"Vestirse",emoji:"👔",ex:"Get dressed quickly."},{en:"Brush teeth",es:"Cepillar dientes",emoji:"🪥",ex:"Brush your teeth."},{en:"Comb hair",es:"Peinarse",emoji:"💇",ex:"Comb your hair."}],[{en:"In the afternoon",es:"En la tarde",emoji:"🌇",ex:"I play in the afternoon."},{en:"At night",es:"En la noche",emoji:"🌙",ex:"I sleep at night."},{en:"Every day",es:"Todos los dias",emoji:"📅",ex:"I study every day."}]],
+ [[{en:"Bitter",es:"Amargo",emoji:"😖",ex:"The coffee is bitter."},{en:"Spicy",es:"Picante",emoji:"🌶️",ex:"Mexican food is spicy."},{en:"Sweet",es:"Dulce",emoji:"🍬",ex:"The cake is sweet."}],[{en:"Stadium",es:"Estadio",emoji:"🏟️",ex:"The stadium is big."},{en:"Airport",es:"Aeropuerto",emoji:"✈️",ex:"The airport is far."},{en:"Bridge",es:"Puente",emoji:"🌉",ex:"Walk across the bridge."}],[{en:"Dentist",es:"Dentista",emoji:"🦷",ex:"The dentist is helpful."},{en:"Mechanic",es:"Mecanico",emoji:"🔧",ex:"He is a mechanic."},{en:"Vet",es:"Veterinario",emoji:"🐾",ex:"She is a vet."}],[{en:"Concert",es:"Concierto",emoji:"🎸",ex:"We go to a concert."},{en:"Barbecue",es:"Asado",emoji:"🥩",ex:"We have a barbecue."},{en:"Reunion",es:"Reunion familiar",emoji:"👨‍👩‍👧",ex:"Family reunion on Sunday."}],[{en:"Goal",es:"Gol / Meta",emoji:"⚽",ex:"He scored a goal!"},{en:"Medal",es:"Medalla",emoji:"🥇",ex:"She won a gold medal."},{en:"Champion",es:"Campeon",emoji:"🏆",ex:"We are the champions!"}],[{en:"Mop",es:"Trapear",emoji:"🧹",ex:"Mop the floor."},{en:"Vacuum",es:"Aspirar",emoji:"🌀",ex:"Vacuum the carpet."},{en:"Iron",es:"Planchar",emoji:"👔",ex:"Iron your shirt."}],[{en:"Foggy",es:"Neblina",emoji:"🌫️",ex:"It is foggy today."},{en:"Hurricane",es:"Huracan",emoji:"🌀",ex:"There is a hurricane."},{en:"Stormy",es:"Tormentoso",emoji:"⛈️",ex:"It is stormy outside."}],[{en:"Remote control",es:"Control remoto",emoji:"📺",ex:"Where is the remote?"},{en:"Charger",es:"Cargador",emoji:"🔌",ex:"I need my charger."},{en:"Speaker",es:"Bocina",emoji:"🔊",ex:"The speaker is loud."}]],
+ [[{en:"Snorkeling",es:"Buceo con snorkel",emoji:"🤿",ex:"I am snorkeling."},{en:"Kayaking",es:"Kayak",emoji:"🛶",ex:"They are kayaking."},{en:"Stargazing",es:"Observar estrellas",emoji:"⭐",ex:"We are stargazing."}],[{en:"Deeper than",es:"Mas profundo que",emoji:"🌊",ex:"The ocean is deeper than the lake."},{en:"Heavier than",es:"Mas pesado que",emoji:"🐋",ex:"The whale is heavier."},{en:"Wider than",es:"Mas ancho que",emoji:"↔️",ex:"The river is wider here."}],[{en:"Beard",es:"Barba",emoji:"🧔",ex:"He has a beard."},{en:"Bald",es:"Calvo",emoji:"👴",ex:"He is bald."},{en:"Muscular",es:"Musculoso",emoji:"💪",ex:"He is muscular."}],[{en:"Arrived",es:"Llegue / Llego",emoji:"🚪",ex:"I arrived late."},{en:"Started",es:"Empece / Empezo",emoji:"▶️",ex:"The movie started."},{en:"Finished",es:"Termine / Termino",emoji:"🏁",ex:"She finished the race."}],[{en:"Swam",es:"Nade / Nado",emoji:"🏊",ex:"We swam in the sea."},{en:"Lost",es:"Perdi / Perdio",emoji:"😢",ex:"I lost my ticket."},{en:"Took photos",es:"Tome fotos",emoji:"📸",ex:"I took many photos."}],[{en:"Origami",es:"Origami",emoji:"🦢",ex:"I made an origami crane."},{en:"Knitting",es:"Tejer",emoji:"🧶",ex:"She is knitting a scarf."},{en:"Pottery",es:"Ceramica",emoji:"🏺",ex:"I love pottery."}],[{en:"Nervous",es:"Nervioso",emoji:"😬",ex:"I am nervous about flying."},{en:"Relaxed",es:"Relajado",emoji:"😌",ex:"On vacation I feel relaxed."},{en:"Excited",es:"Emocionado",emoji:"🤩",ex:"I am so excited!"}],[{en:"Sunscreen",es:"Bloqueador solar",emoji:"☀️",ex:"Wear sunscreen at the beach."},{en:"Flip-flops",es:"Chanclas",emoji:"🩴",ex:"I wear flip-flops."},{en:"Towel",es:"Toalla",emoji:"🏖️",ex:"Pack your towel."}]],
+ [[{en:"Incredible",es:"Increible",emoji:"🤯",ex:"The trip was incredible!"},{en:"Disappointing",es:"Decepcionante",emoji:"😞",ex:"The weather was disappointing."},{en:"Worth it",es:"Valio la pena",emoji:"✅",ex:"It was totally worth it."}],[{en:"Compass",es:"Brujula",emoji:"🧭",ex:"Use the compass to navigate."},{en:"Trail",es:"Sendero",emoji:"🌿",ex:"Follow the trail."},{en:"Wildlife",es:"Vida silvestre",emoji:"🦊",ex:"We saw lots of wildlife."}],[{en:"Budget",es:"Presupuesto",emoji:"💰",ex:"We have a budget for food."},{en:"Decorate",es:"Decorar",emoji:"🎀",ex:"Lets decorate the room."},{en:"Playlist",es:"Lista de reproduccion",emoji:"🎵",ex:"Make a party playlist."}],[{en:"Tropical",es:"Tropical",emoji:"🌴",ex:"It is a tropical forest."},{en:"Predator",es:"Depredador",emoji:"🦁",ex:"The jaguar is a predator."},{en:"Biodiversity",es:"Biodiversidad",emoji:"🌿",ex:"The Amazon has great biodiversity."}],[{en:"Assignment",es:"Tarea / Trabajo",emoji:"📋",ex:"I have an assignment due."},{en:"Concentrate",es:"Concentrarse",emoji:"🎯",ex:"Concentrate on your work."},{en:"Distraction",es:"Distraccion",emoji:"📱",ex:"The phone is a distraction."}],[{en:"Template",es:"Plantilla",emoji:"📐",ex:"Use this template."},{en:"Let it dry",es:"Dejalo secar",emoji:"💨",ex:"Let it dry completely."},{en:"Step by step",es:"Paso a paso",emoji:"👣",ex:"Follow step by step."}],[{en:"Jet lag",es:"Jet lag",emoji:"😴",ex:"I have jet lag."},{en:"Currency",es:"Moneda / Divisa",emoji:"💱",ex:"Exchange your currency."},{en:"Customs",es:"Aduana",emoji:"🛃",ex:"Go through customs."}],[{en:"Log in",es:"Iniciar sesion",emoji:"🔐",ex:"Log in with your password."},{en:"Wi-Fi",es:"Wi-Fi",emoji:"📶",ex:"Is there Wi-Fi here?"},{en:"Video call",es:"Videollamada",emoji:"📹",ex:"Lets have a video call."}]],
+ [[{en:"Commute",es:"Trayecto al trabajo",emoji:"🚌",ex:"My commute takes 30 minutes."},{en:"Rush hour",es:"Hora pico",emoji:"⏰",ex:"Avoid rush hour."},{en:"Transfer",es:"Trasbordo",emoji:"🔄",ex:"Take a transfer at the next stop."}],[{en:"In-laws",es:"Suegros",emoji:"👨‍👩‍👦",ex:"My in-laws are kind."},{en:"Niece",es:"Sobrina",emoji:"👧",ex:"My niece is three."},{en:"Nephew",es:"Sobrino",emoji:"👦",ex:"My nephew is funny."}],[{en:"Semester",es:"Semestre",emoji:"📅",ex:"This semester is busy."},{en:"Elective",es:"Materia optativa",emoji:"📚",ex:"I chose an elective."},{en:"Tutor",es:"Tutor",emoji:"👨‍🏫",ex:"I have a private tutor."}],[{en:"Electricity",es:"Electricidad",emoji:"⚡",ex:"We need electricity."},{en:"Healthcare",es:"Atencion medica",emoji:"🏥",ex:"Healthcare is essential."},{en:"Security",es:"Seguridad",emoji:"🛡️",ex:"Security is a basic need."}],[{en:"Landmark",es:"Punto de referencia",emoji:"🏛️",ex:"Use the church as a landmark."},{en:"Neighborhood",es:"Vecindario / Colonia",emoji:"🏘️",ex:"I live in a nice neighborhood."},{en:"Crossroads",es:"Cruce",emoji:"🛣️",ex:"Turn at the crossroads."}],[{en:"Solar panel",es:"Panel solar",emoji:"☀️",ex:"Install solar panels."},{en:"Carbon footprint",es:"Huella de carbono",emoji:"👣",ex:"Reduce your carbon footprint."},{en:"Sustainable",es:"Sustentable",emoji:"🌱",ex:"Live a sustainable life."}],[{en:"Breakthrough",es:"Gran avance",emoji:"💥",ex:"This is a breakthrough!"},{en:"Perseverance",es:"Perseverancia",emoji:"🏋️",ex:"Perseverance is the key."},{en:"Resilience",es:"Resiliencia",emoji:"🌱",ex:"Show resilience."}],[{en:"Internship",es:"Practicas profesionales",emoji:"💼",ex:"I have an internship."},{en:"Gap year",es:"Ano sabatico",emoji:"🌍",ex:"I am taking a gap year."},{en:"Alumni",es:"Egresado",emoji:"🎓",ex:"She is an alumna of this school."}]],
+];
+
+
+const GRAMMAR_TIPS = [
+  {tag:"Verbo To Be",cat:"Básico",title:"AM / IS / ARE",body:"Para decir quién eres, cómo estás o describir algo. Cambia según la persona.",ex:"I am a student. She is happy. We are friends.",tr:"Soy estudiante. Ella está feliz. Somos amigos."},
+  {tag:"Artículos",cat:"Básico",title:"A · AN · THE",body:"A = antes de consonante. AN = antes de vocal. THE = algo ya conocido por ambos.",ex:"A pencil, an apple. The pencil is mine.",tr:"Un lápiz, una manzana. El lápiz es mío."},
+  {tag:"Presente Simple",cat:"Tiempos",title:"I play / He plays",body:"Para rutinas y hechos. Con He/She/It añade -s, -es o cambia -y→ies.",ex:"I play soccer. She plays guitar. He watches TV.",tr:"Juego fútbol. Ella toca guitarra. Él ve la tele."},
+  {tag:"Presente Continuo",cat:"Tiempos",title:"AM/IS/ARE + ing",body:"Para acciones que pasan exactamente ahora mismo.",ex:"I am eating. She is running. They are playing.",tr:"Estoy comiendo. Ella está corriendo. Están jugando."},
+  {tag:"Pasado Simple",cat:"Tiempos",title:"Was/Were · Verb+ed · Irregulares",body:"Was = I/He/She/It. Were = You/We/They. Regulares: +ed. Irregulares: cambian de forma.",ex:"I was at school. She played. He went to the park.",tr:"Estaba en la escuela. Ella jugó. Él fue al parque."},
+  {tag:"Futuro",cat:"Tiempos",title:"BE GOING TO + verbo",body:"Para planes e intenciones que ya decidiste.",ex:"I am going to study. She is going to travel.",tr:"Voy a estudiar. Ella va a viajar."},
+  {tag:"Can / Can't",cat:"Modales",title:"Habilidades",body:"CAN = puedo/puede. CAN'T = no puedo. No cambia con He/She/It.",ex:"I can swim. She can't fly. He can play guitar.",tr:"Puedo nadar. Ella no puede volar. Él toca guitarra."},
+  {tag:"Have to / Must",cat:"Modales",title:"Obligaciones",body:"Have to = situación externa. Must = decisión propia o regla fuerte.",ex:"I have to study for the test. You must wear a helmet.",tr:"Tengo que estudiar. Debes usar casco."},
+  {tag:"There is / There are",cat:"Básico",title:"HAY algo en un lugar",body:"There is = hay 1 cosa. There are = hay 2 o más.",ex:"There is a cat. There are two books on the table.",tr:"Hay un gato. Hay dos libros en la mesa."},
+  {tag:"Comparativos",cat:"Adjetivos",title:"Más... que",body:"Cortos (1 sílaba): +er + than. Largos: more + adj + than.",ex:"He is taller than me. This is more beautiful than that.",tr:"Él es más alto que yo. Esto es más hermoso que eso."},
+  {tag:"Superlativos",cat:"Adjetivos",title:"El más...",body:"Cortos: the + adj + est. Largos: the most + adj.",ex:"She is the tallest. It is the most important thing.",tr:"Ella es la más alta. Es lo más importante."},
+  {tag:"Pronombres objeto",cat:"Básico",title:"Me / Him / Her / Us / Them",body:"Van después del verbo o preposición. Reemplazan al sustantivo receptor.",ex:"I help him. She gives me the book. They invited us.",tr:"Lo ayudo. Ella me da el libro. Ellos nos invitaron."},
+  {tag:"Preposiciones de tiempo",cat:"Preposiciones",title:"IN · ON · AT",body:"IN = meses, años, partes del día. ON = días específicos. AT = horas.",ex:"In July. In the morning. On Monday. At 3 o'clock.",tr:"En julio. En la mañana. El lunes. A las 3."},
+  {tag:"Preposiciones de lugar",cat:"Preposiciones",title:"IN · ON · AT · NEXT TO · BETWEEN",body:"IN = adentro. ON = superficie. AT = punto específico. NEXT TO = al lado. BETWEEN = entre.",ex:"The book is on the table. She is in the room. I am at school.",tr:"El libro está en la mesa. Ella está en el cuarto. Estoy en la escuela."},
+  {tag:"Verbos irregulares",cat:"Referencia",title:"Los más comunes",body:"No usan -ed en pasado. Hay que memorizarlos.",ex:"Go→Went  See→Saw  Eat→Ate  Have→Had  Come→Came  Make→Made  Buy→Bought  Write→Wrote",tr:"Ir→Fui  Ver→Vi  Comer→Comí  Tener→Tuve  Venir→Vine  Hacer→Hice  Comprar→Compré"},
+];
+
+
+// ── STATE ────────────────────────────────────────────────────────────────
+let xp=0, streak=0, lastActivity='', totalQuizzes=0, totalCorrect=0;
+let fcCards=[], fcIdx=0, fcKnewYes=0, fcKnewNo=0;
+let quizQs=[], quizIdx=0, quizScore=0, quizAnswered=false, lastMode=null, lastArg=null;
+let pzData=[], pzSel=null, pzMatched=0, pzErrors=0, pzTimer=null, pzSeconds=0;
+let myWords=[], selectedEmoji='📝';
+let currentView='home', prevView='home';
+const LV_COLORS=['teal','blue','gold','purple','accent','orange','green'];
+const LV_ICONS=['🌱','⭐','🔥','💜','🚀','🌍','🎓'];
+const EMOJI_OPTS=['📝','🌟','🎯','💡','🗣️','📖','✨','🔑','💬','🎓','🌍','❤️','🔥','🏆','😊','🎵'];
+let vocabLevelFilter='all';
+let grammarCatFilter='all';
+
+// ── VOCAB FILTER PATCH ───────────────────────────────────────────────────
+(function patchVocab(){
+  LEVELS.forEach((lvl,li)=>{
+    const extra=EXTRA_VOCAB[li];
+    if(!extra) return;
+    lvl.units.forEach((unit,ui)=>{if(extra[ui]) unit.vocab=unit.vocab.concat(extra[ui]);});
+  });
+})();
+
+// ── XP & PROGRESS ────────────────────────────────────────────────────────
+function addXP(n){
+  xp+=n;
+  const today=new Date().toDateString();
+  if(lastActivity!==today){
+    lastActivity=today;
+    streak++;
+  }
+  saveState(); updateHUD();
+}
+function saveState(){
+  try{localStorage.setItem('euState',JSON.stringify({xp,streak,lastActivity,totalQuizzes,totalCorrect,myWords}));}catch(e){}
+}
+function loadState(){
+  try{
+    const s=JSON.parse(localStorage.getItem('euState')||'{}');
+    xp=s.xp||0; streak=s.streak||0; lastActivity=s.lastActivity||'';
+    totalQuizzes=s.totalQuizzes||0; totalCorrect=s.totalCorrect||0;
+    myWords=s.myWords||[];
+  }catch(e){}
+}
+function updateHUD(){
+  document.getElementById('streak-num').textContent=streak;
+  document.getElementById('xp-num').textContent=xp+' XP';
+}
+
+// ── NAV ──────────────────────────────────────────────────────────────────
+function nav(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('v-'+id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const nb=document.getElementById('nb-'+id);
+  if(nb) nb.classList.add('active');
+  prevView=currentView; currentView=id;
+  if(id==='vocab') initVocabView();
+  if(id==='grammar') initGrammarView();
+  if(id==='progress') initProgressView();
+  if(id==='mywords') renderMyWords();
+}
+function goBack(){
+  // from flashcard/quiz/puzzle/result go back to home and re-open level
+  stopPzTimer();
+  nav('home');
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────
+function closeModal(e){if(e.target===document.getElementById('modal-overlay'))closeModalBtn();}
+function closeModalBtn(){document.getElementById('modal-overlay').classList.remove('open');}
+function openModal(html){
+  document.getElementById('modal-content').innerHTML=html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+// ── LEVEL ACCORDION ───────────────────────────────────────────────────────
+function buildAccordion(){
+  const cont=document.getElementById('level-accordion');
+  cont.innerHTML=LEVELS.map((lvl,li)=>{
+    const col=LV_COLORS[li], icon=LV_ICONS[li];
+    return `<div class="lv-item" id="lv-item-${li}">
+      <div class="lv-head" onclick="toggleLevel(${li})">
+        <div class="lv-badge bg-${col}" style="background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.1)">${icon}</div>
+        <div class="lv-info">
+          <div class="lv-name">${lvl.name}</div>
+          <div class="lv-tag">${lvl.tag} · ${lvl.book}</div>
+        </div>
+        <div class="lv-chevron">›</div>
+      </div>
+      <div class="lv-body">
+        <div class="lv-units">
+          ${lvl.units.map((u,ui)=>`
+            <div class="unit-row" onclick="openUnitModal(${li},${ui})">
+              <div class="unit-num-badge">${ui+1}</div>
+              <div class="unit-row-title">${u.title.split('—')[0].trim()}</div>
+              <div class="unit-row-actions">
+                <button class="ura-btn ura-fc" onclick="event.stopPropagation();startFC(${li},${ui})">🃏</button>
+                <button class="ura-btn ura-qz" onclick="event.stopPropagation();startQuiz(${li},${ui})">✏️</button>
+                <button class="ura-btn ura-pz" onclick="event.stopPropagation();startPuzzle(${li},${ui})">🧩</button>
+              </div>
+            </div>`).join('')}
+          <div style="display:flex;gap:8px;padding:8px 0 4px">
+            <button onclick="startFC(${li},null)" style="flex:1;padding:10px;border-radius:12px;border:none;background:rgba(6,214,160,.1);color:var(--teal);font-size:12px;font-weight:700;cursor:pointer">🃏 Todo el nivel</button>
+            <button onclick="startQuiz(${li},null)" style="flex:1;padding:10px;border-radius:12px;border:none;background:rgba(255,77,109,.1);color:var(--accent);font-size:12px;font-weight:700;cursor:pointer">✏️ Quiz general</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleLevel(li){
+  const item=document.getElementById('lv-item-'+li);
+  item.classList.toggle('open');
+}
+function openUnitModal(li,ui){
+  const lvl=LEVELS[li], u=lvl.units[ui];
+  openModal(`
+    <div class="modal-title">${u.title}</div>
+    <div class="um-title">${u.grammar}</div>
+    <div class="um-actions">
+      <button class="um-btn um-fc" onclick="closeModalBtn();startFC(${li},${ui})">
+        <div class="um-btn-icon">🃏</div>
+        <div class="um-btn-text"><div class="um-btn-label">Flashcards</div><div class="um-btn-desc">${u.vocab.length} palabras · toca para voltear</div></div>
+      </button>
+      <button class="um-btn um-qz" onclick="closeModalBtn();startQuiz(${li},${ui})">
+        <div class="um-btn-icon">✏️</div>
+        <div class="um-btn-text"><div class="um-btn-label">Quiz</div><div class="um-btn-desc">10 preguntas · 4 opciones</div></div>
+      </button>
+      <button class="um-btn um-pz" onclick="closeModalBtn();startPuzzle(${li},${ui})">
+        <div class="um-btn-icon">🧩</div>
+        <div class="um-btn-text"><div class="um-btn-label">Puzzle</div><div class="um-btn-desc">Conecta palabras y traducciones</div></div>
+      </button>
+      <button class="um-btn um-grammar" onclick="closeModalBtn();nav('grammar')">
+        <div class="um-btn-icon">📖</div>
+        <div class="um-btn-text"><div class="um-btn-label">Gramática</div><div class="um-btn-desc">Ver reglas de esta unidad</div></div>
+      </button>
+    </div>`);
+}
+
+// ── FLASHCARDS ────────────────────────────────────────────────────────────
+function startFC(li, ui){
+  lastMode='fc'; lastArg=[li,ui];
+  const lvl=LEVELS[li];
+  fcCards=ui===null?lvl.units.flatMap(u=>u.vocab):lvl.units[ui].vocab;
+  fcCards=shuffle(fcCards);
+  fcIdx=0; fcKnewYes=0; fcKnewNo=0;
+  document.getElementById('fc-label').textContent=ui===null?lvl.name+' — Todo':lvl.units[ui].title.split('—')[0].trim();
+  nav('flashcard');
+  renderFC();
+}
+function startMWFlash(){
+  if(myWords.length<1){alert('Agrega palabras primero.');return;}
+  lastMode='fc-mw'; lastArg=null;
+  fcCards=shuffle(myWords.map(w=>({en:w.en,es:w.es,emoji:w.emoji,ex:w.note||''})));
+  fcIdx=0; fcKnewYes=0; fcKnewNo=0;
+  document.getElementById('fc-label').textContent='📓 Mis Palabras';
+  nav('flashcard');
+  renderFC();
+}
+function renderFC(){
+  const c=fcCards[fcIdx];
+  document.getElementById('fc-emoji').textContent=c.emoji||'📚';
+  document.getElementById('fc-word').textContent=c.en;
+  document.getElementById('fc-tr').textContent=c.es;
+  document.getElementById('fc-ex').textContent=c.ex||'';
+  document.getElementById('fc-counter').textContent=(fcIdx+1)+'/'+fcCards.length;
+  document.getElementById('fc-prog').style.width=((fcIdx+1)/fcCards.length*100)+'%';
+  document.getElementById('fc-card').classList.remove('flip');
+  document.getElementById('fc-tap-hint').style.display='block';
+}
+function flipCard(){
+  document.getElementById('fc-card').classList.toggle('flip');
+  document.getElementById('fc-tap-hint').style.display='none';
+}
+function fcNext(){if(fcIdx<fcCards.length-1){fcIdx++;renderFC();}else{addXP(10);goBack();}}
+function fcPrev(){if(fcIdx>0){fcIdx--;renderFC();}}
+function fcKnew(knew){
+  if(knew) fcKnewYes++; else fcKnewNo++;
+  if(!document.getElementById('fc-card').classList.contains('flip')) flipCard();
+  setTimeout(()=>{fcNext();},600);
+}
+
+// ── QUIZ ──────────────────────────────────────────────────────────────────
+function startQuiz(li, ui){
+  lastMode='quiz'; lastArg=[li,ui];
+  const lvl=LEVELS[li];
+  const vocab=ui===null?lvl.units.flatMap(u=>u.vocab):lvl.units[ui].vocab;
+  const pool=shuffle(vocab).slice(0,Math.min(10,vocab.length));
+  quizQs=pool.map(item=>{
+    const wrong=shuffle(vocab.filter(v=>v.en!==item.en)).slice(0,3).map(v=>v.es);
+    return{q:`¿Cómo se dice en español?
+"${item.en}" ${item.emoji}`,correct:item.es,opts:shuffle([item.es,...wrong]),ex:item.ex};
+  });
+  quizIdx=0; quizScore=0; quizAnswered=false;
+  document.getElementById('quiz-label').textContent=ui===null?lvl.name:'U'+(ui+1)+' '+lvl.units[ui].title.split('—')[0].trim();
+  document.getElementById('quiz-score-pill').textContent='0 pts';
+  nav('quiz');
+  renderQ();
+}
+function startRandomQuiz(){
+  const allVocab=LEVELS.flatMap(lvl=>lvl.units.flatMap(u=>u.vocab));
+  const pool=shuffle(allVocab).slice(0,10);
+  lastMode='quiz-random'; lastArg=null;
+  quizQs=pool.map(item=>{
+    const wrong=shuffle(allVocab.filter(v=>v.en!==item.en)).slice(0,3).map(v=>v.es);
+    return{q:`¿Cómo se dice en español?
+"${item.en}" ${item.emoji}`,correct:item.es,opts:shuffle([item.es,...wrong]),ex:item.ex};
+  });
+  quizIdx=0; quizScore=0; quizAnswered=false;
+  document.getElementById('quiz-label').textContent='Quiz Aleatorio';
+  document.getElementById('quiz-score-pill').textContent='0 pts';
+  nav('quiz');
+  renderQ();
+}
+function renderQ(){
+  quizAnswered=false;
+  const q=quizQs[quizIdx];
+  document.getElementById('quiz-qnum').textContent=`Pregunta ${quizIdx+1} de ${quizQs.length}`;
+  document.getElementById('quiz-q').textContent=q.q;
+  document.getElementById('quiz-prog').style.width=(quizIdx/quizQs.length*100)+'%';
+  document.getElementById('quiz-opts').innerHTML=q.opts.map(o=>
+    `<button class="quiz-opt" onclick="selectOpt(this,'${o.replace(/'/g,"\'")}')">  ${o}</button>`).join('');
+  document.getElementById('quiz-fb').style.display='none';
+  document.getElementById('quiz-fb').className='quiz-feedback';
+  document.getElementById('quiz-next').style.display='none';
+}
+function selectOpt(el, chosen){
+  if(quizAnswered) return; quizAnswered=true;
+  const q=quizQs[quizIdx];
+  const ok=chosen===q.correct;
+  document.querySelectorAll('.quiz-opt').forEach(o=>{if(o.textContent.trim()===q.correct)o.classList.add('show-c');});
+  el.classList.add(ok?'c':'w');
+  if(ok) quizScore++;
+  const fb=document.getElementById('quiz-fb');
+  fb.textContent=ok?'✅ ¡Correcto! — '+q.ex:'❌ Correcto: '+q.correct+'. '+q.ex;
+  fb.className='quiz-feedback '+(ok?'c':'w');
+  fb.style.display='block';
+  document.getElementById('quiz-score-pill').textContent=quizScore+' pts';
+  document.getElementById('quiz-next').style.display='block';
+}
+function nextQ(){
+  quizIdx++;
+  if(quizIdx>=quizQs.length) showResult();
+  else renderQ();
+}
+function showResult(){
+  const total=quizQs.length, pct=Math.round(quizScore/total*100);
+  const earned=quizScore*5;
+  totalQuizzes++; totalCorrect+=quizScore;
+  addXP(earned);
+  document.getElementById('res-emoji').textContent=pct>=80?'🏆':pct>=60?'⭐':'💪';
+  document.getElementById('res-title').textContent=pct>=80?'¡Excelente!':pct>=60?'¡Bien hecho!':'¡Sigue así!';
+  document.getElementById('res-sub').textContent=pct+'% de precisión';
+  document.getElementById('rb-score').textContent=quizScore+'/'+total;
+  document.getElementById('rb-xp').textContent='+'+earned+' XP';
+  document.getElementById('rb-streak').textContent='🔥 '+streak;
+  document.getElementById('res-pct').textContent=pct+'%';
+  document.getElementById('res-circle').style.setProperty('--pct',(pct*3.6)+'deg');
+  nav('result');
+}
+function retryLast(){
+  if(lastMode==='quiz'&&lastArg) startQuiz(lastArg[0],lastArg[1]);
+  else if(lastMode==='quiz-random') startRandomQuiz();
+  else if(lastMode==='fc'&&lastArg) startFC(lastArg[0],lastArg[1]);
+  else nav('home');
+}
+
+// ── PUZZLE ────────────────────────────────────────────────────────────────
+function startPuzzle(li, ui){
+  lastMode='puzzle'; lastArg=[li,ui];
+  const vocab=ui===null?LEVELS[li].units.flatMap(u=>u.vocab):LEVELS[li].units[ui].vocab;
+  pzData=shuffle(vocab).slice(0,6).map((v,i)=>({id:i,en:v.en,es:v.es,emoji:v.emoji,matched:false}));
+  pzSel=null; pzMatched=0; pzErrors=0; pzSeconds=0;
+  document.getElementById('pz-label').textContent=ui===null?LEVELS[li].name:'U'+(ui+1);
+  document.getElementById('pz-matched').textContent='0';
+  document.getElementById('pz-total').textContent=pzData.length;
+  document.getElementById('pz-errors').textContent='0';
+  document.getElementById('pz-complete-box').innerHTML='';
+  nav('puzzle');
+  renderPuzzle();
+  startPzTimer();
+}
+function renderPuzzle(){
+  const es=shuffle([...pzData]);
+  document.getElementById('pz-grid').innerHTML=pzData.map((item,i)=>`
+    <div class="pz-item pz-en${item.matched?' pz-match':''}" id="pen-${item.id}" onclick="pzClick('en',${item.id})">${item.emoji} ${item.en}</div>
+    <div class="pz-item pz-es${item.matched?' pz-match':''}" id="pes-${es[i].id}" onclick="pzClick('es',${es[i].id})">${es[i].es}</div>`).join('');
+}
+function pzClick(side,id){
+  const item=pzData.find(p=>p.id===id);
+  if(item.matched)return;
+  if(!pzSel){
+    pzSel={side,id};
+    document.getElementById((side==='en'?'pen-':'pes-')+id).classList.add('pz-sel');
+  } else {
+    if(pzSel.side===side){
+      document.getElementById((pzSel.side==='en'?'pen-':'pes-')+pzSel.id).classList.remove('pz-sel');
+      pzSel={side,id};
+      document.getElementById((side==='en'?'pen-':'pes-')+id).classList.add('pz-sel');
+      return;
+    }
+    const enId=pzSel.side==='en'?pzSel.id:id;
+    const esId=pzSel.side==='es'?pzSel.id:id;
+    const selEl=document.getElementById((pzSel.side==='en'?'pen-':'pes-')+pzSel.id);
+    const newEl=document.getElementById((side==='en'?'pen-':'pes-')+id);
+    if(enId===esId){
+      selEl.classList.remove('pz-sel'); selEl.classList.add('pz-match');
+      newEl.classList.add('pz-match');
+      pzData.find(p=>p.id===enId).matched=true;
+      pzMatched++;
+      document.getElementById('pz-matched').textContent=pzMatched;
+      if(pzMatched===pzData.length){
+        stopPzTimer();
+        const t=formatTime(pzSeconds);
+        addXP(15);
+        document.getElementById('pz-complete-box').innerHTML=`
+          <div class="pz-complete">
+            <div class="pz-complete-title">🎉 ¡Completado!</div>
+            <div class="pz-complete-sub">Tiempo: ${t} · Errores: ${pzErrors} · +15 XP</div>
+            <button class="pz-replay" onclick="startPuzzle(${lastArg[0]},${lastArg[1]})">🔄 Otra vez</button>
+          </div>`;
+      }
+    } else {
+      pzErrors++;
+      document.getElementById('pz-errors').textContent=pzErrors;
+      selEl.classList.remove('pz-sel'); selEl.classList.add('pz-wrong');
+      newEl.classList.add('pz-wrong');
+      setTimeout(()=>{selEl.classList.remove('pz-wrong');newEl.classList.remove('pz-wrong');},500);
+    }
+    pzSel=null;
+  }
+}
+function startPzTimer(){
+  stopPzTimer();
+  pzTimer=setInterval(()=>{
+    pzSeconds++;
+    document.getElementById('pz-timer').textContent=formatTime(pzSeconds);
+  },1000);
+}
+function stopPzTimer(){if(pzTimer){clearInterval(pzTimer);pzTimer=null;}}
+function formatTime(s){return Math.floor(s/60)+':'+(s%60+'').padStart(2,'0');}
+
+// ── VOCAB VIEW ────────────────────────────────────────────────────────────
+function initVocabView(){
+  const tabs=document.getElementById('vocab-level-tabs');
+  tabs.innerHTML=`<button class="pill ${vocabLevelFilter==='all'?'on':'off'}" onclick="setVocabFilter('all',this)">Todos</button>`+
+    LEVELS.map((lvl,i)=>`<button class="pill ${vocabLevelFilter===i?'on':'off'}" onclick="setVocabFilter(${i},this)">${lvl.tag}</button>`).join('');
+  renderVocabList();
+}
+function setVocabFilter(f, btn){
+  vocabLevelFilter=f;
+  document.querySelectorAll('#vocab-level-tabs .pill').forEach(b=>b.classList.replace('on','off'));
+  btn.classList.replace('off','on');
+  renderVocabList();
+}
+function renderVocabList(q=''){
+  const search=q||(document.getElementById('vocab-search')||{}).value||'';
+  let all=vocabLevelFilter==='all'
+    ?LEVELS.flatMap((lvl,li)=>lvl.units.flatMap(u=>u.vocab.map(v=>({...v,level:lvl.tag}))))
+    :LEVELS[vocabLevelFilter].units.flatMap(u=>u.vocab.map(v=>({...v,level:LEVELS[vocabLevelFilter].tag})));
+  if(search) all=all.filter(v=>v.en.toLowerCase().includes(search.toLowerCase())||v.es.toLowerCase().includes(search.toLowerCase()));
+  else all=all.slice(0,120);
+  document.getElementById('vocab-list').innerHTML=all.map(v=>`
+    <div class="vocab-item">
+      <div class="vocab-item-emoji">${v.emoji}</div>
+      <div style="flex:1"><div class="vocab-item-en">${v.en}</div><div class="vocab-item-es">${v.es}</div></div>
+      <div class="vocab-item-lvl">${v.level}</div>
+    </div>`).join('');
+}
+function filterVocab(){renderVocabList();}
+
+// ── GRAMMAR VIEW ──────────────────────────────────────────────────────────
+function initGrammarView(){
+  const cats=['Todos',...new Set(GRAMMAR_TIPS.map(t=>t.cat))];
+  document.getElementById('grammar-tabs').innerHTML=cats.map(c=>`
+    <button class="pill ${(c==='Todos'&&grammarCatFilter==='all')||(c===grammarCatFilter)?'on':'off'}" 
+      onclick="setGrammarCat('${c}',this)">${c}</button>`).join('');
+  renderTips();
+}
+function setGrammarCat(c, btn){
+  grammarCatFilter=c==='Todos'?'all':c;
+  document.querySelectorAll('#grammar-tabs .pill').forEach(b=>b.classList.replace('on','off'));
+  btn.classList.replace('off','on');
+  renderTips();
+}
+function renderTips(){
+  const list=grammarCatFilter==='all'?GRAMMAR_TIPS:GRAMMAR_TIPS.filter(t=>t.cat===grammarCatFilter);
+  document.getElementById('tips-list').innerHTML=list.map(t=>`
+    <div class="tip-card">
+      <div class="tip-tag">${t.tag}</div>
+      <div class="tip-title">${t.title}</div>
+      <div class="tip-body">${t.body}</div>
+      <div class="tip-ex">${t.ex}<div class="tip-tr">${t.tr}</div></div>
+    </div>`).join('');
+}
+
+// ── PROGRESS VIEW ─────────────────────────────────────────────────────────
+function initProgressView(){
+  const xpLevels=[0,200,500,1000,2000,3500,5000];
+  let userLvl=0;
+  for(let i=0;i<xpLevels.length;i++){if(xp>=xpLevels[i]) userLvl=i;}
+  const nextXP=xpLevels[userLvl+1]||xpLevels[xpLevels.length-1];
+  const prevXP=xpLevels[userLvl]||0;
+  const pct=Math.min(100,Math.round((xp-prevXP)/(nextXP-prevXP)*100));
+  const names=['Principiante','Básico','Elemental','Pre-Intermedio','Intermedio','Avanzado','Maestro'];
+  document.getElementById('prog-level-name').textContent='Nivel: '+names[userLvl];
+  document.getElementById('prog-xp-sub').textContent=xp+' / '+nextXP+' XP';
+  document.getElementById('prog-xp-bar').style.width=pct+'%';
+  document.getElementById('prog-xp-label').textContent=pct+'% hacia '+names[Math.min(userLvl+1,names.length-1)];
+  document.getElementById('ps-quiz').textContent=totalQuizzes;
+  document.getElementById('ps-correct').textContent=totalCorrect;
+  document.getElementById('ps-streak').textContent=streak;
+  document.getElementById('prog-levels-list').innerHTML=`
+    <div class="prog-levels-title">Progreso por nivel</div>`+
+    LEVELS.map((lvl,li)=>{
+      const totalWords=lvl.units.reduce((s,u)=>s+u.vocab.length,0);
+      const pctRand=Math.min(100,Math.round((xp/50)*(li+1)));
+      return `<div class="prog-lv-row">
+        <div class="prog-lv-icon">${LV_ICONS[li]}</div>
+        <div class="prog-lv-info">
+          <div class="prog-lv-name">${lvl.name} <span style="color:var(--muted);font-weight:400">${totalWords} palabras</span></div>
+          <div class="prog-lv-bar-wrap"><div class="prog-lv-bar bg-${LV_COLORS[li]}" style="width:${Math.min(100,xp>0?Math.round(xp/(50*(li+1))*100):0)}%"></div></div>
+        </div>
+        <span class="prog-lv-pct">${Math.min(100,xp>0?Math.round(xp/(50*(li+1))*100):0)}%</span>
+      </div>`;
+    }).join('');
+}
+
+// ── MY WORDS ──────────────────────────────────────────────────────────────
+function openAddWordModal(){
+  nav('mywords');
+  openModal(`
+    <div class="modal-title">➕ Nueva palabra</div>
+    <label class="aw-label">En inglés</label>
+    <input class="aw-input" id="aw-en" placeholder="Ej: Nevertheless" autocomplete="off">
+    <label class="aw-label">En español</label>
+    <input class="aw-input" id="aw-es" placeholder="Ej: Sin embargo" autocomplete="off">
+    <label class="aw-label">Ejemplo o contexto (opcional)</label>
+    <input class="aw-input" id="aw-note" placeholder="Ej: Nevertheless, I tried my best." autocomplete="off">
+    <label class="aw-label">Ícono</label>
+    <div class="emoji-grid">${EMOJI_OPTS.map(e=>`<span class="emoji-opt${e===selectedEmoji?' sel':''}" id="eo-${e.codePointAt(0)}" onclick="pickEmoji('${e}')">${e}</span>`).join('')}</div>
+    <button class="aw-save" onclick="saveWord()">Guardar palabra</button>
+  `);
+}
+function pickEmoji(e){
+  selectedEmoji=e;
+  document.querySelectorAll('.emoji-opt').forEach(el=>el.classList.remove('sel'));
+  document.getElementById('eo-'+e.codePointAt(0))?.classList.add('sel');
+}
+function saveWord(){
+  const en=(document.getElementById('aw-en')||{}).value?.trim();
+  const es=(document.getElementById('aw-es')||{}).value?.trim();
+  const note=(document.getElementById('aw-note')||{}).value?.trim();
+  if(!en||!es){alert('Escribe la palabra en inglés y español.');return;}
+  myWords.unshift({id:Date.now(),en,es,note:note||'',emoji:selectedEmoji});
+  document.getElementById('mw-dot').classList.add('show');
+  saveState(); closeModalBtn(); renderMyWords();
+}
+function deleteWord(id){
+  myWords=myWords.filter(w=>w.id!==id);
+  saveState(); renderMyWords();
+}
+function renderMyWords(){
+  const topbar=document.getElementById('mw-topbar');
+  const cont=document.getElementById('mw-list-container');
+  if(!myWords.length){
+    topbar.innerHTML='';
+    cont.innerHTML=`<div class="mw-empty-state"><span>📝</span>Aún no tienes palabras guardadas.<br>Usa el botón ＋ para agregar.</div>`;
+    return;
+  }
+  topbar.innerHTML=`<div class="mw-topbar"><span class="mw-count-pill">${myWords.length} ${myWords.length===1?'palabra':'palabras'}</span><button class="mw-practice-pill" onclick="startMWFlash()">🃏 Practicar</button></div>`;
+  cont.innerHTML=`<div class="mw-list">${myWords.map(w=>`
+    <div class="mw-item">
+      <div class="mw-emoji">${w.emoji}</div>
+      <div class="mw-info">
+        <div class="mw-en">${w.en}</div>
+        <div class="mw-es">${w.es}</div>
+        ${w.note?`<div class="mw-note">${w.note}</div>`:''}
+      </div>
+      <button class="mw-del" onclick="deleteWord(${w.id})">🗑</button>
+    </div>`).join('')}</div>`;
+}
+
+// ── DAILY CHALLENGE ───────────────────────────────────────────────────────
+function initDaily(){
+  const today=new Date().toDateString();
+  const done=localStorage.getItem('daily-done')===today;
+  const allVocab=LEVELS.flatMap(lvl=>lvl.units.flatMap(u=>u.vocab));
+  const seed=new Date().getDate()+new Date().getMonth()*31;
+  const item=allVocab[seed % allVocab.length];
+  const wrong=allVocab.filter(v=>v.en!==item.en).sort(()=>Math.random()-.5).slice(0,3).map(v=>v.es);
+  const opts=shuffle([item.es,...wrong]);
+  document.getElementById('daily-q').textContent=`¿Cómo se dice "${item.en}" ${item.emoji}?`;
+  if(done){
+    document.getElementById('daily-opts').style.display='none';
+    document.getElementById('daily-done').style.display='block';
+  } else {
+    document.getElementById('daily-opts').innerHTML=opts.map(o=>`
+      <button onclick="answerDaily(this,'${o.replace(/'/g,"\'")}','${item.es.replace(/'/g,"\'")}','${today}')"
+        style="padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:11px;color:var(--text);font-size:13px;font-weight:600;cursor:pointer;text-align:left">${o}</button>`).join('');
+  }
+}
+function answerDaily(btn, chosen, correct, today){
+  const ok=chosen===correct;
+  btn.style.background=ok?'rgba(6,214,160,.15)':'rgba(255,77,109,.15)';
+  btn.style.borderColor=ok?'var(--teal)':'var(--accent)';
+  btn.style.color=ok?'var(--teal)':'var(--accent)';
+  document.querySelectorAll('#daily-opts button').forEach(b=>b.onclick=null);
+  if(ok){addXP(20);localStorage.setItem('daily-done',today);}
+  setTimeout(()=>{
+    document.getElementById('daily-opts').style.display='none';
+    document.getElementById('daily-done').style.display='block';
+    document.getElementById('daily-done').textContent=ok?'✅ ¡Correcto! +20 XP':'❌ La respuesta era: '+correct;
+  },800);
+}
+
+// ── RANDOM FLASH ──────────────────────────────────────────────────────────
+function startRandomFlash(){
+  const allVocab=LEVELS.flatMap(lvl=>lvl.units.flatMap(u=>u.vocab));
+  lastMode='fc-random'; lastArg=null;
+  fcCards=shuffle(allVocab).slice(0,20);
+  fcIdx=0; fcKnewYes=0; fcKnewNo=0;
+  document.getElementById('fc-label').textContent='Repaso aleatorio';
+  nav('flashcard');
+  renderFC();
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+loadState();
+buildAccordion();
+updateHUD();
+initDaily();
+setTimeout(()=>{
+  const s=document.getElementById('splash');
+  s.style.transition='opacity .5s';
+  s.style.opacity='0';
+  setTimeout(()=>s.style.display='none',500);
+},1700);
+</script>
+</body>
+</html>
